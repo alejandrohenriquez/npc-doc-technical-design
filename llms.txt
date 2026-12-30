@@ -18,7 +18,7 @@
 npc-lib-observability = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-observability.git", tag = "v0.2.2" }
 npc-lib-fastapi-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastapi-kit.git", tag = "v2.0.2" }
 npc-lib-persistence = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-persistence.git", tag = "v0.3.2" }
-npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.5.2" }
+npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.6.0" }
 npc-lib-messaging = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-messaging.git", tag = "v0.1.1" }
 npc-lib-model-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-model-client.git", tag = "v0.2.1" }
 ```
@@ -72,9 +72,9 @@ Full offline reference ships in each installed wheel's `.dist-info/METADATA` (so
 - Key API: `Database(url, *, echo=False, pool_pre_ping=True, read_only=False, connect_timeout=None, session_class=None, **engine_kwargs)` (`.engine`, `.session_factory`, `.ready(timeout=5.0)`, `.dispose()`, `.get_session()`, `.transaction()`, `.lifespan(...)`), `DatabaseProtocol`, `lifespan_database`, `SQLAlchemyTimestampMixin`, `TimestampMixin` (`[sqlmodel]`), `async_init_db`, `is_unique_violation`, `ensure_utc`, `to_naive_utc`, `generate_id`.
 - Gotchas: (1) `**engine_kwargs` goes to `create_async_engine`, NOT `async_sessionmaker` — use `database.session_factory.configure(autoflush=False)`. (2) `lifespan_database` never runs `create_all()`. (3) Preserves `postgresql+psycopg://`; bare `postgresql://` becomes `postgresql+asyncpg://`.
 
-### `npc-lib-web-client` (`v0.5.2`, import `npc_lib_web_client`)
-- Key API: `load_config(path, *, env_prefix="", env=None, require_openapi_url=False)`, `create_web_client(catalog, *, env_prefix="", env=None, require_openapi_url=False, policies=None, header_provider=None, ...)`, `WebClient` (`execute`, `execute_items`, `paginate` — all accept `headers=`), `ServiceAdapter`, `ErrorPolicy`, `ErrorKind`, `WebClientError`, `RetryPolicy`, `PageCheckpoint`.
-- Gotchas: (1) `env_prefix=""` and `require_openapi_url=False` by default. (2) Pass `env={...}` instead of mutating `os.environ`. (3) `allow_redirects=False` default; `204` returns `None`; retries opt-in (`max_attempts=1`) for idempotent methods only.
+### `npc-lib-web-client` (`v0.6.0`, import `npc_lib_web_client`)
+- Key API: `load_config(path, *, env_prefix="", env=None, require_openapi_url=False)`, `create_web_client(catalog, *, env_prefix="", env=None, require_openapi_url=False, transport=None, policies=None, header_provider=None, max_error_body_bytes=65_536, ...)`, `WebClient` (`.from_transport(...)`, `transport=`, `max_error_body_bytes=`; `execute`, `execute_items`, `paginate` — all accept `headers=`), `ServiceAdapter`, `ErrorPolicy`, `ErrorKind`, `WebClientError` (`body_snippet`, `response_body`, `response_json`), `HttpTransport`, `TransportResponse`, `TransportFailure`, `NO_BODY`, `RetryPolicy`, `PageCheckpoint`. Testing: `npc_lib_web_client.testing` (`FakeHttpTransport`, `RecordedRequest`).
+- Gotchas: (1) `env_prefix=""` and `require_openapi_url=False` by default. (2) Pass `env={...}` instead of mutating `os.environ`. (3) `allow_redirects=False` default; `204` returns `None`; retries opt-in (`max_attempts=1`) for idempotent methods only. (4) `max_error_body_bytes=65_536` default (`0` disables `response_body`/`response_json`); error bodies never appear in `str(WebClientError)` or logs.
 
 ### `npc-lib-messaging` (`v0.1.1`, import `npc_lib_messaging`)
 - Key API: `build_service_topology(service_name, routing_keys, *, exchange_name="domain.events", retry_delay_ms=5000, max_retries=3)`, `AmqpTopologyManager`, `AioPikaEventPublisher`, `AioPikaEventConsumer(..., attempt_header="x-npc-attempt")`, `OutboxRelayRunner`, `IdempotentEventDispatcher`, `IntegrationEventEnvelope`, `safe_messaging_log_extra`, ports (`OutboxStorePort`, `EventPublisherPort`, `EventHandlerPort`, `EventDeduplicationStorePort`).

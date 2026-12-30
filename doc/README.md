@@ -30,7 +30,7 @@ Cuenta GitHub canónica: `https://github.com/alejandrohenriquez/npc-*` · Compat
 | `npc-doc-technical-design` | `doc` | `NPC-6` (`DONE`) | **`0.3.1`** (`v0.3.1`) | Diseño técnico, `llms.txt`, glosario, catálogo y guía de migración ([`PHASE1_MIGRATION_GUIDE.md`](./01_architecture/PHASE1_MIGRATION_GUIDE.md)). |
 | `npc-lib-observability` | `lib` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | W3C `traceparent` ASGI (`trace_id`/`span_id`), logging JSON Zero-PII, redacción de secretos y `safe_log_extra`. |
 | `npc-lib-fastapi-kit` | `lib` | `NPC-3` (`DONE`) | **`2.0.2`** (`v2.0.2`) | Factory `FastAPI`, errores RFC 9110 sanitizados, `BodySizeLimitMiddleware`, paginación, `/health`/`/ready`/`/version` y `BaseServiceSettings` parametrizable (absorbe `p12nt-lib-settings`). |
-| `npc-lib-web-client` | `lib` | `NPC-4` (`DONE`) | **`0.5.2`** (`v0.5.2`) | Cliente HTTP declarativo YAML (`web_client.yaml`) con `env_prefix`/`env` configurable, `headers` por llamada, `OPENAPI_URL` opcional y soporte `data`+`meta`/`items`. |
+| `npc-lib-web-client` | `lib` | `NPC-4` (`DONE`) | **`0.6.0`** (`v0.6.0`) | Cliente HTTP declarativo YAML (`web_client.yaml`) con `env_prefix`/`env` configurable, `headers` por llamada, `OPENAPI_URL` opcional, `data`+`meta`/`items`, `response_body`/`response_json` acotados y `HttpTransport`/`FakeHttpTransport` inyectables. |
 | `npc-lib-persistence` | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | SQLAlchemy 2.x Async + `asyncpg` + extra opcional `[sqlmodel]`, `transaction()`, `read_only`, `ready(timeout=...)` y `async_init_db` fuera de banda (sin DDL en *lifespan*). |
 
 ### Fase 2 (publicada)
