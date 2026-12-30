@@ -16,18 +16,18 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 - Mantenimiento de plantillas Copier (`npc-template-*`) innecesarias (`[A7]`).
 - Fugas de configuración implícita (`.env`), secretos o datos personales (PII) en librerías transversales (`[S1]`, `[S6]`).
 
-> **Estado de ejecución**: El renombrado de prefijo (`p12nt-` → `npc-`) y las mejoras Ola 1 (`P0`) + Ola 2 (`P1`) derivadas del contraste cross-proyecto ([`LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./LIBS_CROSS_PROJECT_OPPORTUNITIES.md)) se implementaron en las 4 `npc-lib-*` con compatibilidad `Python >=3.12` y cobertura `pytest >=95%`. Decisiones arquitectónicas ratificadas: (1) `cors_origins=None` por defecto en `create_app` con validación fail-fast ante `allow_credentials=True` y `"*"`; (2) `<PREFIX><SERVICE>_OPENAPI_URL` opcional por defecto en `npc-lib-web-client`; (3) `sqlmodel` como extra opcional `npc-lib-persistence[sqlmodel]` con soporte nativo para SQLAlchemy 2.x Async puro; y (4) descarte definitivo de `npc-template-lib` y `npc-template-svc` (`[A7]`).
+> **Estado de ejecución**: Las 4 librerías `npc-lib-*` completaron su migración agnóstica (`p12nt-` → `npc-`), las mejoras Ola 1 (`P0`) + Ola 2 (`P1`) derivadas del contraste cross-proyecto ([`LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./LIBS_CROSS_PROJECT_OPPORTUNITIES.md)), el retiro de `python-semantic-release` a favor de `.github/workflows/semver.yml` idempotente y su promoción a `main` (`NPC-2`..`NPC-5` en `DONE`; ver catálogo de versiones y guía de migración en [`PHASE1_MIGRATION_GUIDE.md`](./PHASE1_MIGRATION_GUIDE.md)). Decisiones arquitectónicas ratificadas: (1) `cors_origins=None` por defecto en `create_app` con validación fail-fast ante `allow_credentials=True` y `"*"`; (2) `<PREFIX><SERVICE>_OPENAPI_URL` opcional por defecto en `npc-lib-web-client`; (3) `sqlmodel` como extra opcional `npc-lib-persistence[sqlmodel]` con soporte nativo para SQLAlchemy 2.x Async puro; y (4) descarte definitivo de `npc-template-lib` y `npc-template-svc` (`[A7]`).
 
 ---
 
 ## 2. Catálogo y Grafo de Dependencias (Fase 1)
 
-| Repositorio | Capa (`[A2]`) | Historia | Paquete Objetivo | Dependencias Internas `NPC` |
-| :--- | :---: | :---: | :--- | :--- |
-| **`npc-lib-observability`** | `lib` | `NPC-2` | `npc_lib_observability` | Ninguna |
-| **`npc-lib-fastapi-kit`** | `lib` | `NPC-3` | `npc_lib_fastapi_kit` | Opcional en runtime: `npc-lib-observability` |
-| **`npc-lib-web-client`** | `lib` | `NPC-4` | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
-| **`npc-lib-persistence`** | `lib` | `NPC-5` | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
+| Repositorio | Capa (`[A2]`) | Historia | Versión publicada (`main`) | Paquete Objetivo | Dependencias Internas `NPC` |
+| :--- | :---: | :---: | :---: | :--- | :--- |
+| **`npc-lib-observability`** | `lib` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_observability` | Ninguna |
+| **`npc-lib-fastapi-kit`** | `lib` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | `npc_lib_fastapi_kit` | Opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-web-client`** | `lib` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
+| **`npc-lib-persistence`** | `lib` | `NPC-5` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
 
 ```mermaid
 flowchart TD

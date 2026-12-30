@@ -16,4 +16,5 @@ Librerías técnicas Python compartidas y agnósticas transversales para todos l
 - [`doc/01_architecture/README.md`](./doc/01_architecture/README.md): Decisiones de arquitectura, bounded contexts y contratos.
 - [`doc/01_architecture/LIBS_SCOPE.md`](./doc/01_architecture/LIBS_SCOPE.md): Especificación detallada de alcance (*In-Scope*, *Out-of-Scope*, contratos públicos y mejoras `P0`+`P1`) para las 4 `npc-lib-*`.
 - [`doc/01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./doc/01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md): Contraste cross-proyecto (`np-factory`, `opendata`, `proyecto-12nt`) y oportunidades priorizadas de mejora para las 4 `npc-lib-*`.
+- [`doc/01_architecture/PHASE1_MIGRATION_GUIDE.md`](./doc/01_architecture/PHASE1_MIGRATION_GUIDE.md): Catálogo de versiones publicadas Fase 1 (`v0.2.0`, `v2.0.0`, `v0.5.0`, `v0.3.0`), guía de migración desde `p12nt-lib-*` y criterios de retiro gradual.
 - [`openspec/`](./openspec/): Cambios controlados de documentación técnica mediante OpenSpec.

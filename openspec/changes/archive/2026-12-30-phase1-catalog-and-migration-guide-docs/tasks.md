@@ -1,0 +1,6 @@
+# Tasks: `NPC-6.1` — Catálogo Fase 1 y Guía de Migración (`npc-lib-*`)
+
+- [x] 1. Crear `doc/01_architecture/PHASE1_MIGRATION_GUIDE.md` con el catálogo de versiones publicadas de Fase 1 (`v0.2.0`, `v2.0.0`, `v0.5.0`, `v0.3.0`), snippets `[tool.uv.sources]` por tag SSH, mapeo exacto de migración desde `p12nt-lib-*` (incluida la absorción de `p12nt-lib-settings`), estrategia por proyecto consumidor (`P12NT`, `OPENDATA`, `NPF`) y plan de retiro gradual (`[D1]`, `[D2]`, `[A3]`, `[A7]`, `[S1]`).
+- [x] 2. Actualizar `README.md`, `doc/README.md`, `doc/01_architecture/README.md` y `doc/01_architecture/LIBS_SCOPE.md` con las versiones publicadas de Fase 1, el modelo `semver.yml` sin `python-semantic-release` y enlaces a `PHASE1_MIGRATION_GUIDE.md`.
+- [x] 3. Verificar integridad de todos los enlaces Markdown relativos del repositorio (0 rotos), ausencia de plantillas Copier como entregable activo (`[A7]`) y ejecutar `openspec validate phase1-catalog-and-migration-guide-docs --strict`.
+- [x] 4. Sincronizar artefactos con `npf-wrk-core-manager`, archivar el Change con `openspec archive phase1-catalog-and-migration-guide-docs --yes` en la rama `feature/NPC-6.1-phase1-catalog-and-migration-guide-docs` e integrar hacia `develop` (`git merge --no-ff`).
