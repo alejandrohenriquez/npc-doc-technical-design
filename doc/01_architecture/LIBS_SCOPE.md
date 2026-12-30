@@ -24,12 +24,12 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 
 | Repositorio | Fase | Capa (`[A2]`) | Historia | Versión publicada (`main`) | Paquete Objetivo | Dependencias Internas `NPC` |
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
-| **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_observability` | Ninguna |
-| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | `npc_lib_fastapi_kit` | Opcional en runtime: `npc-lib-observability` |
-| **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
-| **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
-| **`npc-lib-messaging`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.1.0`** (`v0.1.0`) | `npc_lib_messaging` | Ninguna (`exchange_name` y `attempt_header` parametrizables) |
-| **`npc-lib-model-client`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_model_client` | Ninguna (catálogo YAML con `env` inyectable) |
+| **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | `npc_lib_observability` | Ninguna |
+| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.0.2`** (`v2.0.2`) | `npc_lib_fastapi_kit` | Opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` (`DONE`) | **`0.5.2`** (`v0.5.2`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
+| **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
+| **`npc-lib-messaging`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.1.1`** (`v0.1.1`) | `npc_lib_messaging` | Ninguna (`exchange_name` y `attempt_header` parametrizables) |
+| **`npc-lib-model-client`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.2.1`** (`v0.2.1`) | `npc_lib_model_client` | Ninguna (catálogo YAML con `env` inyectable) |
 
 ```mermaid
 flowchart TD
