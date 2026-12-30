@@ -14,10 +14,10 @@ Todas las librerías cumplen `requires-python = ">=3.12"` (`[A3]`), `__all__` ex
 
 | Repositorio | Paquete Python | Historia | Versión publicada | Commit `main` | Cobertura `pytest` | Extras opcionales |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`npc-lib-observability`** | `npc_lib_observability` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `e4d9517` | `100.00%` (32 tests) | — |
-| **`npc-lib-fastapi-kit`** | `npc_lib_fastapi_kit` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | `59667a0` | `98.06%` (59 tests) | Opcional en runtime: `npc-lib-observability` |
-| **`npc-lib-web-client`** | `npc_lib_web_client` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | `d41f002` | `96.89%` (159 tests) | — |
-| **`npc-lib-persistence`** | `npc_lib_persistence` | `NPC-5` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `06e7e2d` | `95.04%` (34 tests) | `[sqlmodel]` (`sqlmodel` + `pydantic`) |
+| **`npc-lib-observability`** | `npc_lib_observability` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | `e4d9517` | `100.00%` (32 tests) | — |
+| **`npc-lib-fastapi-kit`** | `npc_lib_fastapi_kit` | `NPC-3` (`DONE`) | **`2.0.2`** (`v2.0.2`) | `59667a0` | `98.06%` (59 tests) | Opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-web-client`** | `npc_lib_web_client` | `NPC-4` (`DONE`) | **`0.5.2`** (`v0.5.2`) | `d41f002` | `96.89%` (159 tests) | — |
+| **`npc-lib-persistence`** | `npc_lib_persistence` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `06e7e2d` | `95.04%` (34 tests) | `[sqlmodel]` (`sqlmodel` + `pydantic`) |
 
 > **Disciplina de versionado (`[Q5]`)**: Las librerías pre-`1.0.0` aplican `0.MINOR.PATCH` (`0.2.0`, `0.5.0`, `0.3.0`); `npc-lib-fastapi-kit`, que partió desde `1.0.0`, incrementó `MAJOR` a `2.0.0` por el renombrado *breaking* de paquete (`p12nt_lib_fastapi_kit` → `npc_lib_fastapi_kit`).
 
@@ -40,13 +40,13 @@ dependencies = [
 ]
 
 [tool.uv.sources]
-npc-lib-observability = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-observability.git", tag = "v0.2.0" }
-npc-lib-fastapi-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastapi-kit.git", tag = "v2.0.0" }
-npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.5.0" }
-npc-lib-persistence = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-persistence.git", tag = "v0.3.0" }
+npc-lib-observability = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-observability.git", tag = "v0.2.2" }
+npc-lib-fastapi-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastapi-kit.git", tag = "v2.0.2" }
+npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.5.2" }
+npc-lib-persistence = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-persistence.git", tag = "v0.3.2" }
 ```
 
-> **CI con repositorios privados**: configurar `webfactory/ssh-agent` con `secrets.DEPENDENCIES_SSH_KEY` (deploy key con acceso de lectura a `alejandrohenriquez/npc-lib-*`) antes de `uv sync --locked`.
+> **CI con repositorios privados**: usar `actions/create-github-app-token@v2` (`vars.NPC_LIBS_APP_ID`, `secrets.NPC_LIBS_APP_PRIVATE_KEY`, `owner: alejandrohenriquez`) + `git config --global url....insteadOf` (ver [`../../llms.txt`](../../llms.txt)).
 
 ---
 
@@ -73,8 +73,8 @@ from npc_lib_observability import (
     safe_log_extra,
 )
 
-configure_logging(level="INFO", service_name="my-service")
-install_log_redaction()
+configure_logging(level="INFO")
+install_log_redaction(("httpx", "httpcore"))
 ```
 
 ---
@@ -113,7 +113,7 @@ app = create_app(
     title="Academic Service",
     version="0.6.0",
     cors_origins=settings.cors_origins,
-    max_body_bytes=1_048_576,
+    max_request_body_bytes=1_048_576,
 )
 ```
 
