@@ -1,7 +1,7 @@
 # Especificación de Alcance (Scope) — Librerías `npc-lib-*`
 
 > **Proyecto**: NP Common (`NPC`)
-> **Versión documental**: `0.3.1` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
+> **Versión documental**: `0.3.2` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0`)
 > **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **6 librerías compartidas (`npc-lib-*`)** (Fase 1 + Fase 2) en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
 
