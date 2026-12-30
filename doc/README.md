@@ -1,6 +1,6 @@
 # Documentación Técnica — NP Common (`NPC`)
 
-> **Versión documental**: `0.3.0` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
+> **Versión documental**: `0.3.1` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
 
 Índice maestro de documentación de negocio, arquitectura y diseño técnico del proyecto **NPC**.
 
