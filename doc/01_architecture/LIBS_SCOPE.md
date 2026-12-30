@@ -1,7 +1,7 @@
 # Especificación de Alcance (Scope) — Librerías `npc-lib-*`
 
 > **Proyecto**: NP Common (`NPC`)
-> **Versión documental**: `0.3.1` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
+> **Versión documental**: `0.3.2` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0`)
 > **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **6 librerías compartidas (`npc-lib-*`)** (Fase 1 + Fase 2) en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
 
@@ -26,7 +26,7 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | `npc_lib_observability` | Ninguna |
 | **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.0.2`** (`v2.0.2`) | `npc_lib_fastapi_kit` | Opcional en runtime: `npc-lib-observability` |
-| **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` (`DONE`) | **`0.5.2`** (`v0.5.2`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
+| **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` (`DONE`) | **`0.6.0`** (`v0.6.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
 | **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
 | **`npc-lib-messaging`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.1.1`** (`v0.1.1`) | `npc_lib_messaging` | Ninguna (`exchange_name` y `attempt_header` parametrizables) |
 | **`npc-lib-model-client`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.2.1`** (`v0.2.1`) | `npc_lib_model_client` | Ninguna (catálogo YAML con `env` inyectable) |
@@ -251,7 +251,7 @@ Proveer un cliente HTTP asíncrono declarativo, tipado, resiliente y agnóstico 
      - `<ENV_PREFIX><NORMALIZED_SERVICE>_OPENAPI_URL` (**opcional por defecto — decisión ratificada** — validada sintácticamente cuando está presente; **nunca** descargada ni parseada en runtime).
    - Validación estricta de URLs: esquema `http`/`https`, `netloc` presente, sin credenciales embebidas, sin query string ni fragmento.
 3. **Ejecución HTTP asíncrona y seguridad de enlace (`application/request_executor.py`, `infrastructure/aiohttp_transport.py`)**:
-   - Gestión de sesión externa inyectada (`WebClient(session, catalog, ...)`) o administrada mediante context manager `create_web_client(catalog, ..., limit=100, limit_per_host=20, connect_timeout_seconds=5.0)`.
+   - Gestión de sesión externa inyectada (`WebClient(session, catalog, ...)`), transporte inyectable sin `aiohttp.ClientSession` (`WebClient.from_transport(...)` / `transport=`) o administrada mediante context manager `create_web_client(catalog, ..., transport=None, max_error_body_bytes=65_536, limit=100, limit_per_host=20, connect_timeout_seconds=5.0)`.
    - Soporte de `headers: Mapping[str, str] | None = None` por llamada en `execute`, `execute_items`, `paginate` y `ServiceAdapter._call`/`_call_items` (fusionadas sobre `header_provider` con validación anti-CRLF/NUL), además de `allow_redirects=False` por defecto (`[S6]`).
    - Manejo nativo de `204 No Content` / cuerpo vacío en servicios `format: json` retornando `None` sin fallar.
    - Composición segura de `base_url` + `path` preservando prefijos de ruta (p. ej. `/api/v1`), validación exacta de `path_params` (sin faltantes ni sobrantes) con *percent-encoding* por segmento, soporte explícito de ausencia de body (`NO_BODY`) vs `null` JSON, y validación recursiva de `JsonValue`.
@@ -260,7 +260,7 @@ Proveer un cliente HTTP asíncrono declarativo, tipado, resiliente y agnóstico 
 4. **Resiliencia opt-in y políticas de error (`[A6]`, `domain/errors/`)**:
    - Reintentos estrictamente **deshabilitados por defecto** (`max_attempts=1`). Cuando se habilitan por catálogo, servicio o endpoint, aplican **exclusivamente a métodos idempotentes** (`GET`, `PUT`, `DELETE`) ante códigos configurables (`retry_on_statuses` por defecto `(502, 503, 504)`, opt-in `429`) o fallos de transporte/timeout, con *backoff* exponencial + *jitter* y respeto acotado de `Retry-After` (`respect_retry_after=True`, `max_retry_after_seconds=60.0`).
    - `ErrorPolicy` declarativa (mapeo de códigos HTTP → `ErrorKind`: `NOT_FOUND`, `REQUEST`, `UNAVAILABLE`, con `default`) y compatibilidad con clasificadores *callable*.
-   - Excepción pública `WebClientError(kind, status_code, service, endpoint, body_snippet)` con `body_snippet` truncado a máximo 500 caracteres y nunca volcado en logs.
+   - Excepción pública `WebClientError(kind, status_code, service, endpoint, body_snippet, *, response_body=None, response_json=None)` con `body_snippet` truncado a máximo 500 caracteres, `response_body`/`response_json` acotados por `max_error_body_bytes` (default `65_536`, `0` para desactivar), y nunca volcados en `str(WebClientError)` ni en logs.
    - Errores específicos: `ConfigurationError`, `RequestBindingError`, `PaginationError`.
 5. **Ergonomía para consumidores y paginación reanudable (`client.py`, `service_adapter.py`, `application/paginator.py`)**:
    - `execute(...)` y `execute_items(...)` soportando de fábrica el sobre canónico de `npc-lib-fastapi-kit` (`{"data": [...], "meta": {...}}`), el formato legacy (`{"items": [...]}`) y arreglos planos `[...]`.
@@ -279,6 +279,7 @@ Proveer un cliente HTTP asíncrono declarativo, tipado, resiliente y agnóstico 
 | **Errores y políticas** | `ErrorKind`, `ErrorPolicy`, `WebClientError`, `ConfigurationError`, `RequestBindingError`, `PaginationError` |
 | **Mapeo y tipos** | `JsonValue`, `ResponseValue`, `ResponseMapper`, `ItemMapper` |
 | **Paginación reanudable** | `Paginator`, `PageCheckpoint`, `PaginationStrategy`, `PagedResponseStrategy` |
+| **Transporte y testing** | `HttpTransport`, `NO_BODY`, `TransportFailure`, `TransportResponse` (raíz); `FakeHttpTransport`, `RecordedRequest` (`npc_lib_web_client.testing`) |
 
 #### Alcance Excluido (*Out-of-Scope*)
 

@@ -16,7 +16,7 @@ Todas las librerías cumplen `requires-python = ">=3.12"` (`[A3]`), `__all__` ex
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
 | **`npc-lib-observability`** | `npc_lib_observability` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | `e4d9517` | `100.00%` (32 tests) | — |
 | **`npc-lib-fastapi-kit`** | `npc_lib_fastapi_kit` | `NPC-3` (`DONE`) | **`2.0.2`** (`v2.0.2`) | `59667a0` | `98.06%` (59 tests) | Opcional en runtime: `npc-lib-observability` |
-| **`npc-lib-web-client`** | `npc_lib_web_client` | `NPC-4` (`DONE`) | **`0.5.2`** (`v0.5.2`) | `d41f002` | `96.89%` (159 tests) | — |
+| **`npc-lib-web-client`** | `npc_lib_web_client` | `NPC-4` (`DONE`) | **`0.6.0`** (`v0.6.0`) | `907b775` | `97.55%` (192 tests) | — |
 | **`npc-lib-persistence`** | `npc_lib_persistence` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `06e7e2d` | `95.04%` (34 tests) | `[sqlmodel]` (`sqlmodel` + `pydantic`) |
 
 > **Disciplina de versionado (`[Q5]`)**: Las librerías pre-`1.0.0` aplican `0.MINOR.PATCH` (`0.2.0`, `0.5.0`, `0.3.0`); `npc-lib-fastapi-kit`, que partió desde `1.0.0`, incrementó `MAJOR` a `2.0.0` por el renombrado *breaking* de paquete (`p12nt_lib_fastapi_kit` → `npc_lib_fastapi_kit`).
@@ -42,7 +42,7 @@ dependencies = [
 [tool.uv.sources]
 npc-lib-observability = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-observability.git", tag = "v0.2.2" }
 npc-lib-fastapi-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastapi-kit.git", tag = "v2.0.2" }
-npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.5.2" }
+npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.6.0" }
 npc-lib-persistence = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-persistence.git", tag = "v0.3.2" }
 ```
 
