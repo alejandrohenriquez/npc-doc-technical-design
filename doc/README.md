@@ -1,6 +1,6 @@
 # Documentación Técnica — NP Common (`NPC`)
 
-> **Versión documental**: `0.1.0` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v1.0.0`
+> **Versión documental**: `0.1.0` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
 
 Índice maestro de documentación de negocio, arquitectura y diseño técnico del proyecto **NPC**.
 
@@ -9,10 +9,12 @@
 1. **Constitución del Proyecto**: [`npc-doc-constitution/CONSTITUTION.md`](../../npc-doc-constitution/CONSTITUTION.md)
 2. **Glosario de Dominio**: [`GLOSSARY.md`](./GLOSSARY.md)
 3. **Arquitectura y Convenciones**: [`01_architecture/README.md`](./01_architecture/README.md)
+4. **Especificación de Alcance (`npc-lib-*`)**: [`01_architecture/LIBS_SCOPE.md`](./01_architecture/LIBS_SCOPE.md)
+5. **Contraste Cross-Proyecto y Mejoras (`npc-lib-*`)**: [`01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md)
 
 ## UI / Stitch
 
-**N/A — NP Common (`NPC`) no posee repositorios `web`/UI.** El proyecto aloja exclusivamente librerías técnicas compartidas (`lib`), plantillas Copier delgadas (`template`) y documentación (`doc`). Si en el futuro se incorporara un repositorio visual, deberá registrarse su `stitch_project_id` conforme a `[A4]`.
+**N/A — NP Common (`NPC`) no posee repositorios `web`/UI.** El proyecto aloja exclusivamente librerías técnicas compartidas (`lib`) y documentación (`doc`). Si en el futuro se incorporara un repositorio visual, deberá registrarse su `stitch_project_id` conforme a `[A4]`.
 
 ## Catálogo de Repositorios y Alcance
 
@@ -22,14 +24,12 @@ Cuenta GitHub canónica: `https://github.com/alejandrohenriquez/npc-*` · Compat
 
 | Repositorio | Capa | Historia | Origen / Rol |
 | :--- | :---: | :---: | :--- |
-| `npc-doc-constitution` | `doc` | — | Constitución vigente (`v1.0.0`) y enmiendas OpenSpec. |
-| `npc-doc-technical-design` | `doc` | — | Diseño técnico, glosario, catálogo y guía de migración. |
-| `npc-template-lib` | `template` | `NPC-1` | Plantilla Copier delgada para librerías Python (`uv_build`, `py.typed`, pytest ≥90% cov, sin `python-semantic-release`). |
-| `npc-lib-observability` | `lib` | `NPC-2` | W3C `traceparent` ASGI y logging estructurado JSON (migrada de `p12nt-lib-observability`). |
-| `npc-lib-fastapi-kit` | `lib` | `NPC-3` | Factory `FastAPI`, errores RFC 9110, paginación, health y base settings parametrizable (absorbe `p12nt-lib-settings`). |
-| `npc-lib-web-client` | `lib` | `NPC-4` | Cliente HTTP declarativo YAML (`web_client.yaml`) con `env_prefix` configurable (migrada de `p12nt-lib-web-client`). |
-| `npc-lib-persistence` | `lib` | `NPC-5` | SQLModel + `asyncpg` + CLI `init-db` sin DDL en *lifespan* (migrada de `p12nt-lib-persistence`). |
-| `npc-template-svc` | `template` | `NPC-6` | Plantilla Copier delgada para microservicios FastAPI (`Dockerfile` multi-stage no-root, flags opt-in `npc-lib-*`). |
+| `npc-doc-constitution` | `doc` | — | Constitución vigente (`v2.0.0`) y enmiendas OpenSpec. |
+| `npc-doc-technical-design` | `doc` | `NPC-6` | Diseño técnico, glosario, catálogo y guía de migración Fase 1. |
+| `npc-lib-observability` | `lib` | `NPC-2` | W3C `traceparent` ASGI (`trace_id`/`span_id`), logging JSON Zero-PII, redacción de secretos y `safe_log_extra`. |
+| `npc-lib-fastapi-kit` | `lib` | `NPC-3` | Factory `FastAPI`, errores RFC 9110 sanitizados, `BodySizeLimitMiddleware`, paginación, `/health`/`/ready`/`/version` y `BaseServiceSettings` parametrizable (absorbe `p12nt-lib-settings`). |
+| `npc-lib-web-client` | `lib` | `NPC-4` | Cliente HTTP declarativo YAML (`web_client.yaml`) con `env_prefix`/`env` configurable, `headers` por llamada, `OPENAPI_URL` opcional y soporte `data`+`meta`/`items`. |
+| `npc-lib-persistence` | `lib` | `NPC-5` | SQLAlchemy 2.x Async + `asyncpg` + extra opcional `[sqlmodel]`, `transaction()`, `read_only`, `ready(timeout=...)` y `async_init_db` fuera de banda (sin DDL en *lifespan*). |
 
 ### Fase 2 (diferida)
 
@@ -40,6 +40,7 @@ Cuenta GitHub canónica: `https://github.com/alejandrohenriquez/npc-*` · Compat
 
 ### Exclusiones explícitas
 
+- **`npc-template-lib` y `npc-template-svc` (plantillas Copier)**: **descartadas (`CONSTITUTION.md v2.0.0`, `[A7]`)**. Evidencia empírica: `0/4` repos en `NPF` y `0/5` en `OPENDATA` usan Copier, mientras en `P12NT` generó deriva y fricción de mantenimiento. Sus responsabilidades quedan mejor cubiertas por `<prefix>-doc-constitution` + `npf-project-bootstrap` (gobernanza), `npc-lib-*` (código reutilizable vía `uv`) y GitHub Reusable Workflows (CI/tagging).
 - **`p12nt-template-web`**: **descartada** (acoplada a JS/JSX, Lexical, temas Sepia/Neón y sin TypeScript/Tailwind/Playwright/Stitch).
 - **`p12nt-lib-settings`**: **no se migra como repositorio separado** (<50 LOC); se absorbe como módulo parametrizable (`env_prefix` explícito, sin lectura implícita de `.env`) dentro de `npc-lib-fastapi-kit`.
 
