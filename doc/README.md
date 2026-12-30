@@ -1,6 +1,6 @@
 # Documentación Técnica — NP Common (`NPC`)
 
-> **Versión documental**: `0.1.0` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
+> **Versión documental**: `0.2.0` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
 
 Índice maestro de documentación de negocio, arquitectura y diseño técnico del proyecto **NPC**.
 
@@ -26,7 +26,7 @@ Cuenta GitHub canónica: `https://github.com/alejandrohenriquez/npc-*` · Compat
 | Repositorio | Capa | Historia | Versión publicada (`main`) | Origen / Rol |
 | :--- | :---: | :---: | :---: | :--- |
 | `npc-doc-constitution` | `doc` | — | `v2.0.0` | Constitución vigente (`v2.0.0`) y enmiendas OpenSpec. |
-| `npc-doc-technical-design` | `doc` | `NPC-6` | `0.1.0` *(próx. `0.2.0`)* | Diseño técnico, glosario, catálogo y guía de migración Fase 1 ([`PHASE1_MIGRATION_GUIDE.md`](./01_architecture/PHASE1_MIGRATION_GUIDE.md)). |
+| `npc-doc-technical-design` | `doc` | `NPC-6` (`DONE`) | **`0.2.0`** (`v0.2.0`) | Diseño técnico, glosario, catálogo y guía de migración Fase 1 ([`PHASE1_MIGRATION_GUIDE.md`](./01_architecture/PHASE1_MIGRATION_GUIDE.md)). |
 | `npc-lib-observability` | `lib` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | W3C `traceparent` ASGI (`trace_id`/`span_id`), logging JSON Zero-PII, redacción de secretos y `safe_log_extra`. |
 | `npc-lib-fastapi-kit` | `lib` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | Factory `FastAPI`, errores RFC 9110 sanitizados, `BodySizeLimitMiddleware`, paginación, `/health`/`/ready`/`/version` y `BaseServiceSettings` parametrizable (absorbe `p12nt-lib-settings`). |
 | `npc-lib-web-client` | `lib` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | Cliente HTTP declarativo YAML (`web_client.yaml`) con `env_prefix`/`env` configurable, `headers` por llamada, `OPENAPI_URL` opcional y soporte `data`+`meta`/`items`. |
