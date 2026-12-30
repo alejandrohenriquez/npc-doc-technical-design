@@ -14,10 +14,10 @@ Todas las librerías cumplen `requires-python = ">=3.12"` (`[A3]`), `__all__` ex
 
 | Repositorio | Paquete Python | Historia | Versión publicada | Commit `main` | Cobertura `pytest` | Extras opcionales |
 | :--- | :--- | :---: | :---: | :---: | :---: | :--- |
-| **`npc-lib-observability`** | `npc_lib_observability` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `fef5268` | `100.00%` (32 tests) | — |
-| **`npc-lib-fastapi-kit`** | `npc_lib_fastapi_kit` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | `1f95247` | `98.06%` (59 tests) | Opcional en runtime: `npc-lib-observability` |
-| **`npc-lib-web-client`** | `npc_lib_web_client` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | `88f34d0` | `96.89%` (159 tests) | — |
-| **`npc-lib-persistence`** | `npc_lib_persistence` | `NPC-5` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `407759b` | `95.04%` (34 tests) | `[sqlmodel]` (`sqlmodel` + `pydantic`) |
+| **`npc-lib-observability`** | `npc_lib_observability` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `e4d9517` | `100.00%` (32 tests) | — |
+| **`npc-lib-fastapi-kit`** | `npc_lib_fastapi_kit` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | `59667a0` | `98.06%` (59 tests) | Opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-web-client`** | `npc_lib_web_client` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | `d41f002` | `96.89%` (159 tests) | — |
+| **`npc-lib-persistence`** | `npc_lib_persistence` | `NPC-5` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `06e7e2d` | `95.04%` (34 tests) | `[sqlmodel]` (`sqlmodel` + `pydantic`) |
 
 > **Disciplina de versionado (`[Q5]`)**: Las librerías pre-`1.0.0` aplican `0.MINOR.PATCH` (`0.2.0`, `0.5.0`, `0.3.0`); `npc-lib-fastapi-kit`, que partió desde `1.0.0`, incrementó `MAJOR` a `2.0.0` por el renombrado *breaking* de paquete (`p12nt_lib_fastapi_kit` → `npc_lib_fastapi_kit`).
 

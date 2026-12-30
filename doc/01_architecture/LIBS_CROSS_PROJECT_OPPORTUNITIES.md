@@ -1,7 +1,7 @@
 # Contraste Cross-Proyecto y Oportunidades de Mejora — `npc-lib-*`
 
 > **Proyecto**: NP Common (`NPC`)
-> **Versión documental**: `0.1.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
+> **Versión documental**: `0.2.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0`)
 > **Documento base de alcance**: [`LIBS_SCOPE.md`](./LIBS_SCOPE.md)
 > **Alcance del análisis**: Contraste empírico de las 4 librerías `npc-lib-*` (`npc-lib-observability`, `npc-lib-fastapi-kit`, `npc-lib-web-client`, `npc-lib-persistence`) frente al código productivo real de **`np-factory` (`NPF`)**, **`opendata` (`OPENDATA`)** y **`proyecto-12nt` (`P12NT`)**. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente en `CONSTITUTION.md v2.0.0` (`[A7]`).
