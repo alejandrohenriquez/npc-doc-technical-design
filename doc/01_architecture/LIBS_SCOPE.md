@@ -3,7 +3,7 @@
 > **Proyecto**: NP Common (`NPC`)
 > **Versión documental**: `0.2.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0`)
-> **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **4 librerías compartidas (`npc-lib-*`)** de Fase 1 en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
+> **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **6 librerías compartidas (`npc-lib-*`)** (Fase 1 + Fase 2) en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
 
 ---
 
@@ -20,24 +20,30 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 
 ---
 
-## 2. Catálogo y Grafo de Dependencias (Fase 1)
+## 2. Catálogo y Grafo de Dependencias (Fase 1 y Fase 2)
 
-| Repositorio | Capa (`[A2]`) | Historia | Versión publicada (`main`) | Paquete Objetivo | Dependencias Internas `NPC` |
-| :--- | :---: | :---: | :---: | :--- | :--- |
-| **`npc-lib-observability`** | `lib` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_observability` | Ninguna |
-| **`npc-lib-fastapi-kit`** | `lib` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | `npc_lib_fastapi_kit` | Opcional en runtime: `npc-lib-observability` |
-| **`npc-lib-web-client`** | `lib` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
-| **`npc-lib-persistence`** | `lib` | `NPC-5` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
+| Repositorio | Fase | Capa (`[A2]`) | Historia | Versión publicada (`main`) | Paquete Objetivo | Dependencias Internas `NPC` |
+| :--- | :---: | :---: | :---: | :---: | :--- | :--- |
+| **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_observability` | Ninguna |
+| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | `npc_lib_fastapi_kit` | Opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
+| **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
+| **`npc-lib-messaging`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.1.0`** (`v0.1.0`) | `npc_lib_messaging` | Ninguna (`exchange_name` y `attempt_header` parametrizables) |
+| **`npc-lib-model-client`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_model_client` | Ninguna (catálogo YAML con `env` inyectable) |
 
 ```mermaid
 flowchart TD
     subgraph Libs["Librerias Compartidas Agnosticas (npc-lib-*)"]
-        Obs["npc-lib-observability (NPC-2)"]
-        FastAPI["npc-lib-fastapi-kit (NPC-3)
+        Obs["npc-lib-observability (v0.2.0)"]
+        FastAPI["npc-lib-fastapi-kit (v2.0.0)
 + BaseServiceSettings parametrizable"]
-        WebClient["npc-lib-web-client (NPC-4)"]
-        Persistence["npc-lib-persistence (NPC-5)
+        WebClient["npc-lib-web-client (v0.5.0)"]
+        Persistence["npc-lib-persistence (v0.3.0)
 + extra opcional sqlmodel"]
+        Messaging["npc-lib-messaging (v0.1.0)
+AMQP + Outbox Relay"]
+        ModelClient["npc-lib-model-client (v0.2.0)
+Multi-provider LLM"]
     end
 
     subgraph Consumers["Proyectos Consumidores (P12NT, OPENDATA, NPF, ...)"]
@@ -51,6 +57,8 @@ flowchart TD
     SvcApp --> FastAPI
     SvcApp --> WebClient
     SvcApp --> Persistence
+    SvcApp --> Messaging
+    SvcApp --> ModelClient
 ```
 
 ### Orden de Publicación Sugerido (sin bloqueo de templates)
@@ -357,6 +365,30 @@ Estandarizar la capa base de conectividad y ciclo de vida para persistencia rela
 
 ---
 
+### 4.5 `npc-lib-messaging` (Fase 2)
+
+- **Versión publicada**: `0.1.0` (`v0.1.0`) · **Capa**: `lib` (`[A2]`)
+- **Paquete Python**: `npc_lib_messaging` (repositorio privado `github.com/alejandrohenriquez/npc-lib-messaging`)
+- **Dependencias runtime**: `aio-pika>=9.5.0`, `python-json-logger>=4.1.0`. Compatible con `Python >=3.12`.
+- **Propósito**: Proveer mensajería AMQP asíncrona con topología topic durable + colas de reintento y DLQ, publicación desde *Transactional Outbox* (`OutboxRelayRunner`) y despacho idempotente de eventos con logging Zero-PII (`safe_messaging_log_extra`).
+- **Desacoplamiento agnóstico (`[D1]`)**:
+  - `exchange_name: str = "domain.events"` por defecto en `build_service_topology`, `AioPikaEventPublisher` y `AmqpTopologyManager` (los consumidores declaran su exchange de proyecto, ej. `exchange_name="p12nt.events"`).
+  - `attempt_header: str = "x-npc-attempt"` configurable en `AioPikaEventConsumer` (ej. `attempt_header="x-p12nt-attempt"` en `p12nt-svc-resources`).
+- **Superficie pública principal**: `AioPikaEventConsumer`, `AioPikaEventPublisher`, `AmqpTopologyManager`, `IdempotentEventDispatcher`, `OutboxRelayRunner`, `IntegrationEventEnvelope`, `OutboxRecord`, `QueueTopology`, `build_service_topology`, `ConsumeDisposition`, `RelayBatchStats`, puertos (`EventPublisherPort`, `EventHandlerPort`, `EventDeduplicationStorePort`, `OutboxStorePort`).
+- **Exclusiones**: lógica de dominio de eventos concretos, tablas SQL/migraciones de outbox y lectura implícita de `.env` (`[S1]`).
+
+---
+
+### 4.6 `npc-lib-model-client` (Fase 2)
+
+- **Versión publicada**: `0.2.0` (`v0.2.0`) · **Capa**: `lib` (`[A2]`)
+- **Paquete Python**: `npc_lib_model_client` (repositorio privado `github.com/alejandrohenriquez/npc-lib-model-client`)
+- **Dependencias runtime**: `langchain-google-genai`, `langchain-ollama`, `langchain-openai`, `pydantic-settings[yaml]`. Compatible con `Python >=3.12`.
+- **Propósito**: Estandarizar la invocación LLM multi-proveedor (Google, NVIDIA/OpenAI-compatible, Ollama) mediante catálogo YAML tipado, puerto hexagonal `ModelClient`, manejo estructurado de errores y `FakeModelClient` (`npc_lib_model_client.testing`) para pruebas sin red.
+- **Desacoplamiento agnóstico (`[D1]`)**:
+  - `load_model_config(path, *, env: Mapping[str, str] | None = None)` permite inyección explícita del entorno sin mutar `os.environ` ni leer `.env` implícitamente.
+- **Exclusiones**: prompts de negocio, políticas de sanitización PII específicas de un dominio consumidor y gestión de cuotas/billing de proveedores.
+
 ---
 
 ## 5. Sinergia Transversal y Composición en Runtime
@@ -407,9 +439,9 @@ sequenceDiagram
 ## 6. Límites del Catálogo: Absorciones, Fase 2 y Exclusiones
 
 1. **Absorbido en Fase 1 — `p12nt-lib-settings`**: descartado como repositorio independiente por violar `[A3]` (<50 LOC); sus contratos (`BaseServiceSettings`, `Environment`, `LogLevel`) se absorbieron en `npc-lib-fastapi-kit` (`NPC-3`) eliminando el prefijo `P12NT_` y la carga implícita de `.env` (`[D1]`, `[S1]`).
-2. **Diferidos a Fase 2 (fuera de este workspace por ahora)**:
-   - `npc-lib-messaging`: pendiente de validar `p12nt-lib-messaging` con al menos un consumidor productivo real en `P12NT` antes de congelar una API agnóstica transversal.
-   - `npc-lib-model-client`: bajo demanda cuando un segundo proyecto requiera estandarizar inferencia LLM multi-proveedor.
+2. **Fase 2 — Publicadas y adoptadas (`2026-12-30`)**:
+   - **`npc-lib-messaging` (`v0.1.0`)**: extraída y desacoplada desde `p12nt-lib-messaging`; declarada formalmente en `pyproject.toml`/`uv.lock` y adoptada en `p12nt-svc-gov-calendar`, `p12nt-svc-inst-planning` y `p12nt-svc-resources`.
+   - **`npc-lib-model-client` (`v0.2.0`)**: migrada sobre el historial existente de `alejandrohenriquez/npc-lib-model-client` (preservando el tag legado `v0.1.0`, `0` CVEs); adoptada en `p12nt-svc-alignment-ai`, eliminando la última referencia `DEPENDENCIES_SSH_KEY` en los 20/20 workflows de `proyecto-12nt`.
 3. **Exclusiones definitivas (`CONSTITUTION.md v2.0.0`, `[A7]`)**:
    - **`npc-template-lib` y `npc-template-svc` (plantillas Copier)**: **descartadas**. Evidencia empírica: `0/4` repos en `NPF` y `0/5` en `OPENDATA` usan Copier, mientras en `P12NT` generó rutas `_src_path` no portables, deriva de versiones y alto costo de mantenimiento. La gobernanza reside en `<prefix>-doc-constitution` + `npf-project-bootstrap`, el código reutilizable en `npc-lib-*` y los workflows de CI/tagging en GitHub Reusable Workflows o referencias técnicas.
    - **`p12nt-template-web`**: **descartada** (acoplada a JS/JSX, Lexical, temas Sepia/Neón y sin TypeScript/Tailwind/Playwright/Stitch).
