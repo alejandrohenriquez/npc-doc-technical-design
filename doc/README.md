@@ -1,6 +1,6 @@
 # Documentación Técnica — NP Common (`NPC`)
 
-> **Versión documental**: `0.1.0` (2026-12-30, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v0.1.0`
+> **Versión documental**: `0.1.0` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v1.0.0`
 
 Índice maestro de documentación de negocio, arquitectura y diseño técnico del proyecto **NPC**.
 
@@ -12,15 +12,36 @@
 
 ## UI / Stitch
 
-Obligatorio si algún repositorio del proyecto tiene interfaz visual (`[A4]`). Si el proyecto no tiene UI, indicarlo explícitamente.
+**N/A — NP Common (`NPC`) no posee repositorios `web`/UI.** El proyecto aloja exclusivamente librerías técnicas compartidas (`lib`), plantillas Copier delgadas (`template`) y documentación (`doc`). Si en el futuro se incorporara un repositorio visual, deberá registrarse su `stitch_project_id` conforme a `[A4]`.
 
-| Repositorio | `stitch_project_id` | Enlace Stitch | Sistema de diseño | Estado |
-| :--- | :--- | :--- | :--- | :--- |
-| *(Completar: `npc-web-<app>`)* | *(Completar)* | *(Completar)* | *(Completar)* | *(activo / pendiente)* |
+## Catálogo de Repositorios y Alcance
 
-| Pantalla Stitch (ID / nombre) | Repositorio | Ruta / vista | `data-container` | Estado |
-| :--- | :--- | :--- | :--- | :--- |
-| *(Completar)* | *(Completar)* | *(Completar)* | *(Completar)* | *(diseñada / aprobada / implementada)* |
+Cuenta GitHub canónica: `https://github.com/alejandrohenriquez/npc-*` · Compatibilidad Python: **`>=3.12`**.
+
+### Fase 1 (activa)
+
+| Repositorio | Capa | Historia | Origen / Rol |
+| :--- | :---: | :---: | :--- |
+| `npc-doc-constitution` | `doc` | — | Constitución vigente (`v1.0.0`) y enmiendas OpenSpec. |
+| `npc-doc-technical-design` | `doc` | — | Diseño técnico, glosario, catálogo y guía de migración. |
+| `npc-template-lib` | `template` | `NPC-1` | Plantilla Copier delgada para librerías Python (`uv_build`, `py.typed`, pytest ≥90% cov, sin `python-semantic-release`). |
+| `npc-lib-observability` | `lib` | `NPC-2` | W3C `traceparent` ASGI y logging estructurado JSON (migrada de `p12nt-lib-observability`). |
+| `npc-lib-fastapi-kit` | `lib` | `NPC-3` | Factory `FastAPI`, errores RFC 9110, paginación, health y base settings parametrizable (absorbe `p12nt-lib-settings`). |
+| `npc-lib-web-client` | `lib` | `NPC-4` | Cliente HTTP declarativo YAML (`web_client.yaml`) con `env_prefix` configurable (migrada de `p12nt-lib-web-client`). |
+| `npc-lib-persistence` | `lib` | `NPC-5` | SQLModel + `asyncpg` + CLI `init-db` sin DDL en *lifespan* (migrada de `p12nt-lib-persistence`). |
+| `npc-template-svc` | `template` | `NPC-6` | Plantilla Copier delgada para microservicios FastAPI (`Dockerfile` multi-stage no-root, flags opt-in `npc-lib-*`). |
+
+### Fase 2 (diferida)
+
+| Repositorio | Capa | Condición de entrada |
+| :--- | :---: | :--- |
+| `npc-lib-messaging` | `lib` | Validar `p12nt-lib-messaging` con al menos 1 consumidor productivo real en `P12NT` antes de congelar la API transversal. |
+| `npc-lib-model-client` | `lib` | Incorporar bajo demanda cuando un segundo proyecto requiera estandarizar LangChain multi-proveedor. |
+
+### Exclusiones explícitas
+
+- **`p12nt-template-web`**: **descartada** (acoplada a JS/JSX, Lexical, temas Sepia/Neón y sin TypeScript/Tailwind/Playwright/Stitch).
+- **`p12nt-lib-settings`**: **no se migra como repositorio separado** (<50 LOC); se absorbe como módulo parametrizable (`env_prefix` explícito, sin lectura implícita de `.env`) dentro de `npc-lib-fastapi-kit`.
 
 ## Arquitectura Limpia y SOLID ([A5])
 
