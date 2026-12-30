@@ -1,17 +1,18 @@
 # Documentación Técnica — NP Common (`NPC`)
 
-> **Versión documental**: `0.3.0` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
+> **Versión documental**: `0.3.1` (`2026-12-30`, SemVer 2.0.0 pre-`1.0.0` conforme a `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
 
 Índice maestro de documentación de negocio, arquitectura y diseño técnico del proyecto **NPC**.
 
 ## Documentos Base
 
 1. **Constitución del Proyecto**: [`npc-doc-constitution/CONSTITUTION.md`](../../npc-doc-constitution/CONSTITUTION.md)
-2. **Glosario de Dominio**: [`GLOSSARY.md`](./GLOSSARY.md)
-3. **Arquitectura y Convenciones**: [`01_architecture/README.md`](./01_architecture/README.md)
-4. **Especificación de Alcance (`npc-lib-*`)**: [`01_architecture/LIBS_SCOPE.md`](./01_architecture/LIBS_SCOPE.md)
-5. **Contraste Cross-Proyecto y Mejoras (`npc-lib-*`)**: [`01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md)
-6. **Catálogo Publicado Fase 1 y Guía de Migración**: [`01_architecture/PHASE1_MIGRATION_GUIDE.md`](./01_architecture/PHASE1_MIGRATION_GUIDE.md)
+2. **Índice compacto IA / Gemini (`llms.txt`)**: [`llms.txt`](../llms.txt)
+3. **Glosario de Dominio**: [`GLOSSARY.md`](./GLOSSARY.md)
+4. **Arquitectura y Convenciones**: [`01_architecture/README.md`](./01_architecture/README.md)
+5. **Especificación de Alcance (`npc-lib-*`)**: [`01_architecture/LIBS_SCOPE.md`](./01_architecture/LIBS_SCOPE.md)
+6. **Contraste Cross-Proyecto y Mejoras (`npc-lib-*`)**: [`01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md)
+7. **Catálogo Publicado Fase 1 y Guía de Migración**: [`01_architecture/PHASE1_MIGRATION_GUIDE.md`](./01_architecture/PHASE1_MIGRATION_GUIDE.md)
 
 ## UI / Stitch
 
@@ -26,18 +27,18 @@ Cuenta GitHub canónica: `https://github.com/alejandrohenriquez/npc-*` · Compat
 | Repositorio | Capa | Historia | Versión publicada (`main`) | Origen / Rol |
 | :--- | :---: | :---: | :---: | :--- |
 | `npc-doc-constitution` | `doc` | — | `v2.0.0` | Constitución vigente (`v2.0.0`) y enmiendas OpenSpec. |
-| `npc-doc-technical-design` | `doc` | `NPC-6` (`DONE`) | **`0.2.0`** (`v0.2.0`) | Diseño técnico, glosario, catálogo y guía de migración Fase 1 ([`PHASE1_MIGRATION_GUIDE.md`](./01_architecture/PHASE1_MIGRATION_GUIDE.md)). |
-| `npc-lib-observability` | `lib` | `NPC-2` (`DONE`) | **`0.2.0`** (`v0.2.0`) | W3C `traceparent` ASGI (`trace_id`/`span_id`), logging JSON Zero-PII, redacción de secretos y `safe_log_extra`. |
-| `npc-lib-fastapi-kit` | `lib` | `NPC-3` (`DONE`) | **`2.0.0`** (`v2.0.0`) | Factory `FastAPI`, errores RFC 9110 sanitizados, `BodySizeLimitMiddleware`, paginación, `/health`/`/ready`/`/version` y `BaseServiceSettings` parametrizable (absorbe `p12nt-lib-settings`). |
-| `npc-lib-web-client` | `lib` | `NPC-4` (`DONE`) | **`0.5.0`** (`v0.5.0`) | Cliente HTTP declarativo YAML (`web_client.yaml`) con `env_prefix`/`env` configurable, `headers` por llamada, `OPENAPI_URL` opcional y soporte `data`+`meta`/`items`. |
-| `npc-lib-persistence` | `lib` | `NPC-5` (`DONE`) | **`0.3.0`** (`v0.3.0`) | SQLAlchemy 2.x Async + `asyncpg` + extra opcional `[sqlmodel]`, `transaction()`, `read_only`, `ready(timeout=...)` y `async_init_db` fuera de banda (sin DDL en *lifespan*). |
+| `npc-doc-technical-design` | `doc` | `NPC-6` (`DONE`) | **`0.3.1`** (`v0.3.1`) | Diseño técnico, `llms.txt`, glosario, catálogo y guía de migración ([`PHASE1_MIGRATION_GUIDE.md`](./01_architecture/PHASE1_MIGRATION_GUIDE.md)). |
+| `npc-lib-observability` | `lib` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | W3C `traceparent` ASGI (`trace_id`/`span_id`), logging JSON Zero-PII, redacción de secretos y `safe_log_extra`. |
+| `npc-lib-fastapi-kit` | `lib` | `NPC-3` (`DONE`) | **`2.0.2`** (`v2.0.2`) | Factory `FastAPI`, errores RFC 9110 sanitizados, `BodySizeLimitMiddleware`, paginación, `/health`/`/ready`/`/version` y `BaseServiceSettings` parametrizable (absorbe `p12nt-lib-settings`). |
+| `npc-lib-web-client` | `lib` | `NPC-4` (`DONE`) | **`0.5.2`** (`v0.5.2`) | Cliente HTTP declarativo YAML (`web_client.yaml`) con `env_prefix`/`env` configurable, `headers` por llamada, `OPENAPI_URL` opcional y soporte `data`+`meta`/`items`. |
+| `npc-lib-persistence` | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | SQLAlchemy 2.x Async + `asyncpg` + extra opcional `[sqlmodel]`, `transaction()`, `read_only`, `ready(timeout=...)` y `async_init_db` fuera de banda (sin DDL en *lifespan*). |
 
-### Fase 2 (diferida)
+### Fase 2 (publicada)
 
-| Repositorio | Capa | Condición de entrada |
-| :--- | :---: | :--- |
-| `npc-lib-messaging` | `lib` | Validar `p12nt-lib-messaging` con al menos 1 consumidor productivo real en `P12NT` antes de congelar la API transversal. |
-| `npc-lib-model-client` | `lib` | Incorporar bajo demanda cuando un segundo proyecto requiera estandarizar LangChain multi-proveedor. |
+| Repositorio | Capa | Versión publicada (`main`) | Rol |
+| :--- | :---: | :---: | :--- |
+| `npc-lib-messaging` | `lib` | **`0.1.1`** (`v0.1.1`) | Mensajería AMQP (`aio-pika`), Outbox Relay y despacho idempotente (`exchange_name` y `attempt_header` parametrizables). |
+| `npc-lib-model-client` | `lib` | **`0.2.1`** (`v0.2.1`) | Cliente LLM multi-proveedor (Google, NVIDIA, Ollama) con catálogo YAML, `env` inyectable y `FakeModelClient`. |
 
 ### Exclusiones explícitas
 
