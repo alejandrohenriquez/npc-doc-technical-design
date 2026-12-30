@@ -1,0 +1,5 @@
+schema: spec-driven
+
+context: |
+  Repositorio de diseño técnico, requerimientos y arquitectura del proyecto NPC (`npc-doc-technical-design`).
+  Alineado con la Constitución vigente en `npc-doc-constitution/CONSTITUTION.md`.
