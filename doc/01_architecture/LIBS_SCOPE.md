@@ -24,11 +24,11 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 
 | Repositorio | Fase | Capa (`[A2]`) | Historia | Versión publicada (`main`) | Paquete Objetivo | Dependencias Internas `NPC` |
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
-| **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | `npc_lib_observability` | Ninguna |
+| **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` / `NPC-9` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `npc_lib_observability` | Ninguna |
 | **`npc-lib-output-kit`** | Fase 2 | `lib` | `NPC-7` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_output_kit` | Ninguna (extra `[fastmcp]` deprecado) |
 | **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.1.0`** (`v2.1.0`) | `npc_lib_fastapi_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
 | **`npc-lib-fastmcp-kit`** | Fase 2 | `lib` | `NPC-8` (`DONE`) | **`0.1.0`** (`v0.1.0`) | `npc_lib_fastmcp_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
-| **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` (`DONE`) | **`0.6.0`** (`v0.6.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
+| **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` / `NPC-9` (`DONE`) | **`0.7.0`** (`v0.7.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
 | **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
 | **`npc-lib-messaging`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.1.1`** (`v0.1.1`) | `npc_lib_messaging` | Ninguna (`exchange_name` y `attempt_header` parametrizables) |
 | **`npc-lib-model-client`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.2.1`** (`v0.2.1`) | `npc_lib_model_client` | Ninguna (catálogo YAML con `env` inyectable) |
@@ -36,19 +36,19 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 ```mermaid
 flowchart TD
     subgraph Libs["Librerias Compartidas Agnosticas (npc-lib-*)"]
-        Obs["npc-lib-observability (v0.2.0)"]
+        Obs["npc-lib-observability (v0.3.0)"]
         OutputKit["npc-lib-output-kit (v0.2.0)
 core pydantic"]
         FastAPI["npc-lib-fastapi-kit (v2.1.0)
 + BaseServiceSettings parametrizable"]
         FastMCP["npc-lib-fastmcp-kit (v0.1.0)
 + BaseMcpSettings parametrizable"]
-        WebClient["npc-lib-web-client (v0.5.0)"]
-        Persistence["npc-lib-persistence (v0.3.0)
+        WebClient["npc-lib-web-client (v0.7.0)"]
+        Persistence["npc-lib-persistence (v0.3.2)
 + extra opcional sqlmodel"]
-        Messaging["npc-lib-messaging (v0.1.0)
+        Messaging["npc-lib-messaging (v0.1.1)
 AMQP + Outbox Relay"]
-        ModelClient["npc-lib-model-client (v0.2.0)
+        ModelClient["npc-lib-model-client (v0.2.1)
 Multi-provider LLM"]
     end
 
@@ -138,6 +138,7 @@ Estandarizar la observabilidad mínima (`[S4]`, `[S6]`) en aplicaciones Python A
 | `is_valid_traceparent(val)` | `domain` | Valida formato W3C y retorna `TypeGuard[str]`. |
 | `parse_traceparent(val)` | `domain` | Parsea un `traceparent` W3C válido en `TraceContext` (o `None`). |
 | `get_traceparent_header()` | `domain` | Retorna `{"traceparent": ...}` si hay contexto activo o `{}`. |
+| `trace_context_scope(traceparent=None)` | `domain` | Context manager para enlazar y restaurar W3C `traceparent` en contextos no-ASGI (`workers`/`daemons`/`CLIs`). |
 | `safe_log_extra(...)`, `build_safe_log_extra(...)` | `domain` | Filtro *fail-closed* de campos escalares para `extra` Zero-PII. |
 | `sanitize_text(...)` | `domain` | Enmascara credenciales en URLs/DSNs, cabeceras `Authorization` y secretos/patrones opcionales. |
 | `TraceContextMiddleware` | `infrastructure` | Middleware ASGI 3 para extracción, generación, aislamiento y eco de `traceparent`. |
@@ -288,6 +289,7 @@ Proveer un cliente HTTP asíncrono declarativo, tipado, resiliente y agnóstico 
 | **Cliente y ciclo de vida** | `WebClient`, `create_web_client`, `load_config`, `ServiceAdapter` |
 | **Catálogo e inmutables** | `Catalog`, `Service`, `Endpoint`, `HttpMethod`, `ResponseFormat`, `RetryPolicy`, `RequestContext` |
 | **Errores y políticas** | `ErrorKind`, `ErrorPolicy`, `WebClientError`, `ConfigurationError`, `RequestBindingError`, `PaginationError` |
+| **Seguridad saliente (`[S6]`)** | `validate_outbound_url` (stdlib puro, opt-in) |
 | **Mapeo y tipos** | `JsonValue`, `ResponseValue`, `ResponseMapper`, `ItemMapper` |
 | **Paginación reanudable** | `Paginator`, `PageCheckpoint`, `PaginationStrategy`, `PagedResponseStrategy` |
 | **Transporte y testing** | `HttpTransport`, `NO_BODY`, `TransportFailure`, `TransportResponse` (raíz); `FakeHttpTransport`, `RecordedRequest` (`npc_lib_web_client.testing`) |
@@ -298,7 +300,7 @@ Proveer un cliente HTTP asíncrono declarativo, tipado, resiliente y agnóstico 
 - Flujos de autenticación específicos (OAuth2, refresh de tokens, mTLS por proveedor); el consumidor inyecta cabeceras cuando corresponda vía `header_provider`.
 - Caché HTTP, *circuit breakers* distribuidos, *service discovery* dinámico (Consul/DNS SRV) o descarga/validación en vivo de documentos OpenAPI.
 - Importación o construcción de modelos de dominio del consumidor, ni invocación automática de `ResponseMapper` desde `WebClient`.
-- Validación anti-SSRF sobre URLs arbitrarias provistas por usuarios finales (`[S6]`): las URLs del catálogo provienen exclusivamente de variables de entorno controladas por operación; si un servicio acepta URLs dinámicas externas, la protección anti-SSRF corresponde al servicio consumidor.
+- Resolución DNS y firewall de *egress* contra *DNS rebinding* (`[S6]`): las URLs del catálogo provienen exclusivamente de variables de entorno controladas por operación; para URLs configurables externas se provee `validate_outbound_url` (stdlib puro, opt-in), pero la resolución DNS y las reglas de red corresponden al servicio consumidor.
 
 #### Brechas Detectadas en Código Semilla (`p12nt-lib-web-client` → `npc-lib-web-client`)
 
