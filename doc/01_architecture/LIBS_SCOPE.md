@@ -1,7 +1,7 @@
 # Especificación de Alcance (Scope) — Librerías `npc-lib-*`
 
 > **Proyecto**: NP Common (`NPC`)
-> **Versión documental**: `0.3.2` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
+> **Versión documental**: `0.4.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0`)
 > **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **7 librerías compartidas (`npc-lib-*`)** (Fase 1 + Fase 2) en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
 
@@ -25,8 +25,8 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 | Repositorio | Fase | Capa (`[A2]`) | Historia | Versión publicada (`main`) | Paquete Objetivo | Dependencias Internas `NPC` |
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | `npc_lib_observability` | Ninguna |
-| **`npc-lib-output-kit`** | Fase 2 | `lib` | `NPC-7` | **`0.1.0`** (`v0.1.0`) | `npc_lib_output_kit` | Opcional en `[fastmcp]`: `npc-lib-observability` |
-| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.0.2`** (`v2.0.2`) | `npc_lib_fastapi_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-output-kit`** | Fase 2 | `lib` | `NPC-7` (`DONE`) | **`0.1.0`** (`v0.1.0`) | `npc_lib_output_kit` | Opcional en `[fastmcp]`: `npc-lib-observability` |
+| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.1.0`** (`v2.1.0`) | `npc_lib_fastapi_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
 | **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` (`DONE`) | **`0.6.0`** (`v0.6.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
 | **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
 | **`npc-lib-messaging`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.1.1`** (`v0.1.1`) | `npc_lib_messaging` | Ninguna (`exchange_name` y `attempt_header` parametrizables) |
@@ -38,7 +38,7 @@ flowchart TD
         Obs["npc-lib-observability (v0.2.0)"]
         OutputKit["npc-lib-output-kit (v0.1.0)
 core pydantic + extra [fastmcp]"]
-        FastAPI["npc-lib-fastapi-kit (v2.0.2)
+        FastAPI["npc-lib-fastapi-kit (v2.1.0)
 + BaseServiceSettings parametrizable"]
         WebClient["npc-lib-web-client (v0.5.0)"]
         Persistence["npc-lib-persistence (v0.3.0)
