@@ -2,7 +2,7 @@
 
 Repositorio central de **Diseño Técnico, Requerimientos y Arquitectura** del proyecto **NP Common (`NPC`)**.
 
-> **Versión documental**: `0.4.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
+> **Versión documental**: `0.5.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`) · **Constitución vigente**: `CONSTITUTION.md` `v2.0.0`
 > **Constitución del Proyecto:** los principios globales innegociables y prohibiciones residen en [`npc-doc-constitution`](../npc-doc-constitution/CONSTITUTION.md).
 
 ## Descripción
