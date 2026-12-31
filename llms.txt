@@ -16,14 +16,14 @@
 
 ```toml
 [tool.uv.sources]
-npc-lib-observability = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-observability.git", tag = "v0.2.2" }
+npc-lib-observability = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-observability.git", tag = "v0.3.0" }
 npc-lib-output-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-output-kit.git", tag = "v0.2.0" }
 npc-lib-fastapi-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastapi-kit.git", tag = "v2.1.0" }
 npc-lib-fastmcp-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastmcp-kit.git", tag = "v0.1.0" }
 # Note: consumers of npc-lib-fastapi-kit (>=2.1.0) or npc-lib-fastmcp-kit (>=0.1.0) must also declare npc-lib-output-kit in [tool.uv.sources].
 # Deprecated: npc-lib-output-kit[fastmcp] emits DeprecationWarning; migrate FastMCP servers to npc-lib-fastmcp-kit.
 npc-lib-persistence = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-persistence.git", tag = "v0.3.2" }
-npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.6.0" }
+npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.7.0" }
 npc-lib-messaging = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-messaging.git", tag = "v0.1.1" }
 npc-lib-model-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-model-client.git", tag = "v0.2.1" }
 ```
@@ -65,8 +65,8 @@ RUN --mount=type=ssh uv sync --frozen --no-dev --no-install-project
 
 Full offline reference ships in each installed wheel's `.dist-info/METADATA` (source: repo `README.md`).
 
-### `npc-lib-observability` (`v0.2.2`, import `npc_lib_observability`)
-- Key API: `configure_logging(level="INFO", stream=None, namespaces=None, *, extra_namespaces=None, sanitize_logs=True, extra_redaction_patterns=None)`, `TraceContextMiddleware`, `TraceContextFilter`, `SanitizingLogFilter`, `install_log_redaction(loggers, *, log_filter=None)`, `sanitize_text`, `safe_log_extra`, `build_safe_log_extra`, `traceparent_ctx`, `get_traceparent_header`, `parse_traceparent`, `is_valid_traceparent`, `generate_w3c_traceparent`.
+### `npc-lib-observability` (`v0.3.0`, import `npc_lib_observability`)
+- Key API: `configure_logging(level="INFO", stream=None, namespaces=None, *, extra_namespaces=None, sanitize_logs=True, extra_redaction_patterns=None)`, `TraceContextMiddleware`, `TraceContextFilter`, `SanitizingLogFilter`, `install_log_redaction(loggers, *, log_filter=None)`, `sanitize_text`, `safe_log_extra`, `build_safe_log_extra`, `trace_context_scope(traceparent=None)`, `traceparent_ctx`, `get_traceparent_header`, `parse_traceparent`, `is_valid_traceparent`, `generate_w3c_traceparent`.
 - Gotchas: (1) `configure_logging` sets `propagate=False` (breaks `pytest` `caplog` if called at import time; call in `main()`). (2) Always pass `stream=sys.stderr` for stdio MCP/CLI. (3) Never send internal `traceparent` to third-party external APIs. (4) No `service_name` param. (5) `install_log_redaction` skips adding if *any* `SanitizingLogFilter` is already attached.
 
 ### `npc-lib-output-kit` (`v0.2.0`, import `npc_lib_output_kit`)
@@ -86,9 +86,9 @@ Full offline reference ships in each installed wheel's `.dist-info/METADATA` (so
 - Key API: `Database(url, *, echo=False, pool_pre_ping=True, read_only=False, connect_timeout=None, session_class=None, **engine_kwargs)` (`.engine`, `.session_factory`, `.ready(timeout=5.0)`, `.dispose()`, `.get_session()`, `.transaction()`, `.lifespan(...)`), `DatabaseProtocol`, `lifespan_database`, `SQLAlchemyTimestampMixin`, `TimestampMixin` (`[sqlmodel]`), `async_init_db`, `is_unique_violation`, `ensure_utc`, `to_naive_utc`, `generate_id`.
 - Gotchas: (1) `**engine_kwargs` goes to `create_async_engine`, NOT `async_sessionmaker` — use `database.session_factory.configure(autoflush=False)`. (2) `lifespan_database` never runs `create_all()`. (3) Preserves `postgresql+psycopg://`; bare `postgresql://` becomes `postgresql+asyncpg://`.
 
-### `npc-lib-web-client` (`v0.6.0`, import `npc_lib_web_client`)
-- Key API: `load_config(path, *, env_prefix="", env=None, require_openapi_url=False)`, `create_web_client(catalog, *, env_prefix="", env=None, require_openapi_url=False, transport=None, policies=None, header_provider=None, max_error_body_bytes=65_536, ...)`, `WebClient` (`.from_transport(...)`, `transport=`, `max_error_body_bytes=`; `execute`, `execute_items`, `paginate` — all accept `headers=`), `ServiceAdapter`, `ErrorPolicy`, `ErrorKind`, `WebClientError` (`body_snippet`, `response_body`, `response_json`), `HttpTransport`, `TransportResponse`, `TransportFailure`, `NO_BODY`, `RetryPolicy`, `PageCheckpoint`. Testing: `npc_lib_web_client.testing` (`FakeHttpTransport`, `RecordedRequest`).
-- Gotchas: (1) `env_prefix=""` and `require_openapi_url=False` by default. (2) Pass `env={...}` instead of mutating `os.environ`. (3) `allow_redirects=False` default; `204` returns `None`; retries opt-in (`max_attempts=1`) for idempotent methods only. (4) `max_error_body_bytes=65_536` default (`0` disables `response_body`/`response_json`); error bodies never appear in `str(WebClientError)` or logs.
+### `npc-lib-web-client` (`v0.7.0`, import `npc_lib_web_client`)
+- Key API: `load_config(path, *, env_prefix="", env=None, require_openapi_url=False)`, `create_web_client(catalog, *, env_prefix="", env=None, require_openapi_url=False, transport=None, policies=None, header_provider=None, max_error_body_bytes=65_536, ...)`, `WebClient` (`.from_transport(...)`, `transport=`, `max_error_body_bytes=`; `execute`, `execute_items`, `paginate` — all accept `headers=`), `ServiceAdapter`, `ErrorPolicy`, `ErrorKind`, `WebClientError` (`body_snippet`, `response_body`, `response_json`), `validate_outbound_url(raw_url, *, allowed_schemes=("https",), allowed_hosts=None, allowed_ports=None, allow_ip_literals=False, allow_private_ips=False, allow_query=True, allow_fragment=False, max_length=2048)`, `HttpTransport`, `TransportResponse`, `TransportFailure`, `NO_BODY`, `RetryPolicy`, `PageCheckpoint`. Testing: `npc_lib_web_client.testing` (`FakeHttpTransport`, `RecordedRequest`).
+- Gotchas: (1) `env_prefix=""` and `require_openapi_url=False` by default. (2) Pass `env={...}` instead of mutating `os.environ`. (3) `allow_redirects=False` default; `204` returns `None`; retries opt-in (`max_attempts=1`) for idempotent methods only. (4) `max_error_body_bytes=65_536` default (`0` disables `response_body`/`response_json`); error bodies never appear in `str(WebClientError)` or logs. (5) Pair `validate_outbound_url` with `allow_redirects=False` and egress controls against DNS rebinding.
 
 ### `npc-lib-messaging` (`v0.1.1`, import `npc_lib_messaging`)
 - Key API: `build_service_topology(service_name, routing_keys, *, exchange_name="domain.events", retry_delay_ms=5000, max_retries=3)`, `AmqpTopologyManager`, `AioPikaEventPublisher`, `AioPikaEventConsumer(..., attempt_header="x-npc-attempt")`, `OutboxRelayRunner`, `IdempotentEventDispatcher`, `IntegrationEventEnvelope`, `safe_messaging_log_extra`, ports (`OutboxStorePort`, `EventPublisherPort`, `EventHandlerPort`, `EventDeduplicationStorePort`).
@@ -97,3 +97,6 @@ Full offline reference ships in each installed wheel's `.dist-info/METADATA` (so
 ### `npc-lib-model-client` (`v0.2.1`, import `npc_lib_model_client`)
 - Key API: `load_model_config(path, *, env=None)`, `open_model_client(catalog, *, policies=None)`, `DefaultModelClient`, `ModelClient`, `ModelMessage`, `ModelResponse`, `ModelUsage`, `ModelError`, `ModelErrorKind`, `ModelErrorPolicy`, `ModelConfigError`. Testing: `npc_lib_model_client.testing.FakeModelClient`.
 - Gotchas: (1) Pass `env={...}` instead of mutating `os.environ`. (2) Keep prompts, PII redaction, and quota controls in the consuming service.
+
+## 5. Architecture Decision Records (ADRs)
+- `doc/01_architecture/ADR_001_AEAD_SECRET_ENCRYPTION.md`: Defers shared `MultiFernet` AEAD encryption library/extra (`cryptography`) until a 3rd independent consumer project is confirmed (`[A3]`).

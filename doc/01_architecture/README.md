@@ -31,6 +31,7 @@ Este directorio agrupa el diseño arquitectónico, convenciones de nomenclatura 
 - [`../../llms.txt`](../../llms.txt): Referencia compacta IA / Gemini de las 8 librerías `npc-lib-*` (matriz de decisión, tags `[tool.uv.sources]`, snippets Docker/CI y *gotchas*).
 - [`LIBS_SCOPE.md`](./LIBS_SCOPE.md): Especificación normativa de alcance (*In-Scope*, *Out-of-Scope*, API pública y contratos `P0`+`P1`) de las 8 librerías (`npc-lib-*`, Fase 1 + Fase 2) y exclusión formal de plantillas Copier.
 - [`LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./LIBS_CROSS_PROJECT_OPPORTUNITIES.md): Contraste empírico de las 4 `npc-lib-*` frente a `np-factory`, `opendata` y `proyecto-12nt` con oportunidades priorizadas (`P0`/`P1`/`P2`).
-- [`PHASE1_MIGRATION_GUIDE.md`](./PHASE1_MIGRATION_GUIDE.md): Catálogo publicado de versiones Fase 1 (`v0.2.2`, `v2.0.2`, `v0.6.0`, `v0.3.2`), guía práctica de migración desde `p12nt-lib-*` y plan de retiro gradual.
+- [`PHASE1_MIGRATION_GUIDE.md`](./PHASE1_MIGRATION_GUIDE.md): Catálogo publicado de las 8 librerías `npc-lib-*` (`v0.3.0`, `v0.2.0`, `v2.1.0`, `v0.1.0`, `v0.7.0`, `v0.3.2`, `v0.1.1`, `v0.2.1`), guía práctica de migración y plan de retiro gradual.
+- [`ADR_001_AEAD_SECRET_ENCRYPTION.md`](./ADR_001_AEAD_SECRET_ENCRYPTION.md): ADR-001 que difiere una librería/extra compartida para cifrado simétrico AEAD (`MultiFernet`) hasta confirmar un tercer proyecto consumidor (`[A3]`).
 
 > Toda decisión arquitectónica documentada aquí debe respetar los principios innegociables de [`npc-doc-constitution`](../../../npc-doc-constitution/CONSTITUTION.md).

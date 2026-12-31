@@ -133,3 +133,9 @@ Las 3 definiciones abiertas fueron ratificadas e incorporadas al alcance de impl
 1. **`npc-lib-fastapi-kit` (`FK-2`)**: **`cors_origins=None` por defecto** (CORS opt-in seguro), con `cors_origin_regex` opcional y rechazo *fail-fast* (`ValueError`) si se combina `"*"` con `cors_allow_credentials=True`.
 2. **`npc-lib-web-client` (`WC-4`)**: **`<PREFIX><SERVICE>_OPENAPI_URL` opcional por defecto** (`require_openapi_url: bool = False`), validando la sintaxis cuando está presente para habilitar adopción directa con APIs externas y daemons (`NPF`/`OPENDATA`).
 3. **`npc-lib-persistence` (`PER-3`)**: **`sqlmodel` como extra opcional (`npc-lib-persistence[sqlmodel]`)**, tipando `DatabaseProtocol` contra `sqlalchemy.ext.asyncio.AsyncSession` y soportando tanto SQLAlchemy 2.x Async puro (`NPF`, `OPENDATA`) como `SQLModel` (`P12NT`) sin arrastrar `sqlmodel` cuando no se instala el extra.
+
+### Estado de cierre `P2` y candidatos transversales (`NPC-9`, `2026-12-30`)
+
+- **`OBS-5` (`trace_context_scope`)**: implementado y publicado en `npc-lib-observability` **`v0.3.0`** (`NPC-9.1`).
+- **Validador anti-SSRF (`validate_outbound_url`)**: implementado y publicado como función pura stdlib en `npc-lib-web-client` **`v0.7.0`** (`NPC-9.2`).
+- **Cifrado simétrico AEAD (`MultiFernet`)**: diferido formalmente mediante [`ADR_001_AEAD_SECRET_ENCRYPTION.md`](./ADR_001_AEAD_SECRET_ENCRYPTION.md) (`NPC-9.3`) hasta confirmar un tercer proyecto consumidor independiente (`[A3]`).
