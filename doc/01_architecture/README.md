@@ -28,8 +28,8 @@ Este directorio agrupa el diseño arquitectónico, convenciones de nomenclatura 
 
 ## Documentos de Arquitectura
 
-- [`../../llms.txt`](../../llms.txt): Referencia compacta IA / Gemini de las 6 librerías `npc-lib-*` (matriz de decisión, tags `[tool.uv.sources]`, snippets Docker/CI y *gotchas*).
-- [`LIBS_SCOPE.md`](./LIBS_SCOPE.md): Especificación normativa de alcance (*In-Scope*, *Out-of-Scope*, API pública y contratos `P0`+`P1`) de las 6 librerías (`npc-lib-*`, Fase 1 + Fase 2) y exclusión formal de plantillas Copier.
+- [`../../llms.txt`](../../llms.txt): Referencia compacta IA / Gemini de las 7 librerías `npc-lib-*` (matriz de decisión, tags `[tool.uv.sources]`, snippets Docker/CI y *gotchas*).
+- [`LIBS_SCOPE.md`](./LIBS_SCOPE.md): Especificación normativa de alcance (*In-Scope*, *Out-of-Scope*, API pública y contratos `P0`+`P1`) de las 7 librerías (`npc-lib-*`, Fase 1 + Fase 2) y exclusión formal de plantillas Copier.
 - [`LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./LIBS_CROSS_PROJECT_OPPORTUNITIES.md): Contraste empírico de las 4 `npc-lib-*` frente a `np-factory`, `opendata` y `proyecto-12nt` con oportunidades priorizadas (`P0`/`P1`/`P2`).
 - [`PHASE1_MIGRATION_GUIDE.md`](./PHASE1_MIGRATION_GUIDE.md): Catálogo publicado de versiones Fase 1 (`v0.2.2`, `v2.0.2`, `v0.6.0`, `v0.3.2`), guía práctica de migración desde `p12nt-lib-*` y plan de retiro gradual.
 

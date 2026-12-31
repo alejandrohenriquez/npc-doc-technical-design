@@ -1,9 +1,9 @@
 # Especificación de Alcance (Scope) — Librerías `npc-lib-*`
 
 > **Proyecto**: NP Common (`NPC`)
-> **Versión documental**: `0.3.2` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
+> **Versión documental**: `0.4.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0`)
-> **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **6 librerías compartidas (`npc-lib-*`)** (Fase 1 + Fase 2) en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
+> **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **7 librerías compartidas (`npc-lib-*`)** (Fase 1 + Fase 2) en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
 
 ---
 
@@ -25,7 +25,8 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 | Repositorio | Fase | Capa (`[A2]`) | Historia | Versión publicada (`main`) | Paquete Objetivo | Dependencias Internas `NPC` |
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` (`DONE`) | **`0.2.2`** (`v0.2.2`) | `npc_lib_observability` | Ninguna |
-| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.0.2`** (`v2.0.2`) | `npc_lib_fastapi_kit` | Opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-output-kit`** | Fase 2 | `lib` | `NPC-7` (`DONE`) | **`0.1.0`** (`v0.1.0`) | `npc_lib_output_kit` | Opcional en `[fastmcp]`: `npc-lib-observability` |
+| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.1.0`** (`v2.1.0`) | `npc_lib_fastapi_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
 | **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` (`DONE`) | **`0.6.0`** (`v0.6.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
 | **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
 | **`npc-lib-messaging`** | Fase 2 | `lib` | Fase 2 (`DONE`) | **`0.1.1`** (`v0.1.1`) | `npc_lib_messaging` | Ninguna (`exchange_name` y `attempt_header` parametrizables) |
@@ -35,7 +36,9 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 flowchart TD
     subgraph Libs["Librerias Compartidas Agnosticas (npc-lib-*)"]
         Obs["npc-lib-observability (v0.2.0)"]
-        FastAPI["npc-lib-fastapi-kit (v2.0.0)
+        OutputKit["npc-lib-output-kit (v0.1.0)
+core pydantic + extra [fastmcp]"]
+        FastAPI["npc-lib-fastapi-kit (v2.1.0)
 + BaseServiceSettings parametrizable"]
         WebClient["npc-lib-web-client (v0.5.0)"]
         Persistence["npc-lib-persistence (v0.3.0)
@@ -50,10 +53,13 @@ Multi-provider LLM"]
         SvcApp["Microservicios / BFFs / Workers / MCP"]
     end
 
+    FastAPI --> OutputKit
+    OutputKit -. "integracion opcional [fastmcp]" .-> Obs
     FastAPI -. "integracion opcional" .-> Obs
     WebClient -. "header_provider desacoplado" .-> Obs
 
     SvcApp --> Obs
+    SvcApp --> OutputKit
     SvcApp --> FastAPI
     SvcApp --> WebClient
     SvcApp --> Persistence
@@ -158,7 +164,7 @@ Estandarizar la observabilidad mínima (`[S4]`, `[S6]`) en aplicaciones Python A
 - **Historia**: `NPC-3` · **Capa**: `lib` (`[A2]`)
 - **Paquete Python objetivo**: `npc_lib_fastapi_kit` (repositorio `github.com/alejandrohenriquez/npc-lib-fastapi-kit`)
 - **Origen semilla en disco**: `p12nt-lib-fastapi-kit` (`v1.0.0`) + absorción de `p12nt-lib-settings` (<50 LOC, `[A3]`)
-- **Dependencias runtime permitidas**: `fastapi`, `pydantic`, `pydantic-settings` (por la absorción de base settings). Integración con `npc-lib-observability` **estrictamente opcional** (detección segura en tiempo de ejecución o *extra* opcional, sin acoplamiento obligatorio cuando el consumidor deshabilita `enable_trace_context`).
+- **Dependencias runtime permitidas**: `fastapi`, `pydantic`, `pydantic-settings` y **`npc-lib-output-kit>=0.1.0`** (núcleo puro, sin `[fastmcp]`), re-exportando sin *breaking changes* (`[D2]`) los 8 contratos canónicos (`DomainError`, `ErrorCategory`, `ErrorResponse`, `HealthResponse`, `Page`, `PagedResponse`, `PaginationMeta`, `VersionResponse`) y reutilizando `sanitize_validation_errors`. Integración con `npc-lib-observability` **estrictamente opcional** (detección segura en tiempo de ejecución cuando el consumidor habilita `enable_trace_context`).
 
 #### Propósito
 
@@ -392,6 +398,24 @@ Estandarizar la capa base de conectividad y ciclo de vida para persistencia rela
 
 ---
 
+### 4.7 `npc-lib-output-kit`
+
+- **Historia**: `NPC-7` · **Capa**: `lib` (`[A2]`)
+- **Paquete Python objetivo**: `npc_lib_output_kit` (repositorio privado `github.com/alejandrohenriquez/npc-lib-output-kit`)
+- **Versión publicada**: `0.1.0` (`v0.1.0`)
+- **Dependencias runtime**: núcleo base únicamente `pydantic>=2.14.1` (cero `fastapi`, cero `fastmcp`). Extra opcional: `npc-lib-output-kit[fastmcp]` (`fastmcp>=4.2.0`). Compatible con `Python >=3.12`.
+- **Propósito**: Fuente única de verdad para contratos canónicos de salida, redacción de secretos, parsers tolerantes de envelopes y renderers Markdown seguros para servicios FastAPI (`svc`/`bff`), servidores FastMCP (`mcp`), CLIs y workers (`[A3]`, `[A5]`, `[D1]`, `[D2]`, `[S1]`).
+- **Superficie de API pública**:
+  - Núcleo (`npc_lib_output_kit.__all__`, 17 símbolos): `DomainError`, `ErrorCategory`, `ErrorResponse`, `HealthResponse`, `Page`, `PagedResponse`, `PaginationMeta`, `SENSITIVE_FIELD_NAMES`, `VersionResponse`, `escape_md_cell`, `extract_page`, `format_error_markdown`, `format_paged_markdown`, `is_safe_http_url`, `parse_error_payload`, `redact_secrets`, `sanitize_validation_errors`.
+  - Extra `[fastmcp]` (`npc_lib_output_kit.fastmcp.__all__`, 5 símbolos): `McpErrorHandlingMiddleware`, `build_mcp_error_result`, `configure_fastmcp_logging`, `mcp_tool_error_handler`, `register_operational_routes`.
+- **Adopción por arquetipo**:
+  - **FastAPI (`svc`/`bff`)**: adoptado indirectamente vía `npc-lib-fastapi-kit` (declarar `npc-lib-output-kit` en `[tool.uv.sources]`).
+  - **FastMCP (`mcp`)**: instalar `npc-lib-output-kit[fastmcp]>=0.1.0` para `/health`, `/version`, logging `stderr` y manejo controlado de errores de tools.
+  - **Worker / CLI**: instalar el núcleo base opcionalmente para parseo/renderizado seguro de salidas.
+- **Exclusiones**: bootstrapping HTTP de FastAPI, `Dockerfile`/runtime propio, lectura implícita de `.env` (`[S1]`) y reglas o prefijos de proyectos consumidores (`[D1]`).
+
+---
+
 ## 5. Sinergia Transversal y Composición en Runtime
 
 Aunque cada `npc-lib-*` mantiene autonomía e independencia de despliegue (sin acoplarse a otras librerías salvo la integración opcional `npc-lib-fastapi-kit` → `npc-lib-observability`), su diseño conjunto permite que cualquier servicio Python (`P12NT`, `OPENDATA`, `NPF`) componga trazabilidad, HTTP y persistencia de extremo a extremo sin duplicar infraestructura:
@@ -431,6 +455,7 @@ sequenceDiagram
 | :--- | :--- | :--- |
 | Configuración base (`environment`, `log_level`, `service_name`) y validadores | `npc-lib-fastapi-kit` (`BaseServiceSettings` sin `.env`, `parse_cors_origins`) | Subclase con `env_prefix` propio + variables específicas de dominio |
 | Logging JSON, redacción de secretos/DSN y correlación W3C `traceparent` | `npc-lib-observability` | Invocación en *composition root* + nombres de eventos de negocio Zero-PII |
+| Contratos canónicos de salida, parsers tolerantes, redacción de secretos, renderers Markdown y helpers opcionales `[fastmcp]` | `npc-lib-output-kit` (re-exportado por `npc-lib-fastapi-kit`) | Esquemas de negocio, mensajes de usuario y wiring en `create_app` / `FastMCP` |
 | Factory FastAPI, handlers de error `422` sanitizados, `BodySizeLimitMiddleware`, `/health`/`/ready`/`/version`, `PagedResponse` | `npc-lib-fastapi-kit` | Routers `/api/v1/*`, auth/authz (`[S2]`), rate limiting (`[S6]`), DTOs de negocio |
 | Cliente HTTP declarativo (`web_client.yaml`, `headers` por llamada, retries idempotentes, paginación `data`+`meta`/`items`) | `npc-lib-web-client` | Archivo `web_client.yaml`, env vars `<PREFIX>_<SVC>_*`, mappers y puertos de dominio |
 | Motor async SQLAlchemy/`asyncpg` (+ extra `[sqlmodel]`), `DatabaseProtocol`, `transaction()`, `read_only`, `TimestampMixin`, `async_init_db` | `npc-lib-persistence` | Modelos 3FN (`[S5]`), migraciones reversibles (`[S3]`), repositorios |
