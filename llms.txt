@@ -4,19 +4,23 @@
 
 ## 1. Decision Matrix (Adopt vs Skip)
 
-| Consumer Archetype | `observability` | `fastapi-kit` | `persistence` | `web-client` | `messaging` | `model-client` |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| FastAPI service / BFF (SQLAlchemy 2.x Async) | YES | YES | YES | Opt-in (`aiohttp` YAML) | Opt-in (AMQP) | Opt-in (LLM) |
-| FastAPI service / BFF (SQLModel) | YES | YES | YES (`[sqlmodel]`) | Opt-in | Opt-in | Opt-in |
-| FastAPI BFF (`psycopg_pool` raw SQL) | YES | YES | NO | Opt-in | NO | NO |
-| Worker / CLI / stdio MCP (`httpx` / `psycopg_pool`) | YES (`stderr`) | NO | NO | NO | Opt-in | Opt-in |
+| Consumer Archetype | `observability` | `output-kit` | `fastapi-kit` | `persistence` | `web-client` | `messaging` | `model-client` |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| FastAPI service / BFF (SQLAlchemy 2.x Async) | YES | YES (core via `fastapi-kit`) | YES | YES | Opt-in (`aiohttp` YAML) | Opt-in (AMQP) | Opt-in (LLM) |
+| FastAPI service / BFF (SQLModel) | YES | YES (core via `fastapi-kit`) | YES | YES (`[sqlmodel]`) | Opt-in | Opt-in | Opt-in |
+| FastAPI BFF (`psycopg_pool` raw SQL) | YES | YES (core via `fastapi-kit`) | YES | NO | Opt-in | NO | NO |
+| FastMCP server (`stdio` / `streamable-http`) | Opt-in (`stderr`) | YES (`[fastmcp]`) | NO | NO | NO | Opt-in | Opt-in |
+| Worker / CLI (`httpx` / `psycopg_pool`) | YES (`stderr`) | Opt-in (core) | NO | NO | NO | Opt-in | Opt-in |
 
 ## 2. Pinned Immutable SSH Tags (`pyproject.toml`)
 
 ```toml
 [tool.uv.sources]
 npc-lib-observability = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-observability.git", tag = "v0.2.2" }
+npc-lib-output-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-output-kit.git", tag = "v0.1.0" }
 npc-lib-fastapi-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastapi-kit.git", tag = "v2.0.2" }
+# Note: consumers of npc-lib-fastapi-kit (>=2.1.0) must also declare npc-lib-output-kit in [tool.uv.sources].
+# Use "npc-lib-output-kit[fastmcp]>=0.1.0" in dependencies for FastMCP servers.
 npc-lib-persistence = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-persistence.git", tag = "v0.3.2" }
 npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.6.0" }
 npc-lib-messaging = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-messaging.git", tag = "v0.1.1" }
@@ -64,9 +68,14 @@ Full offline reference ships in each installed wheel's `.dist-info/METADATA` (so
 - Key API: `configure_logging(level="INFO", stream=None, namespaces=None, *, extra_namespaces=None, sanitize_logs=True, extra_redaction_patterns=None)`, `TraceContextMiddleware`, `TraceContextFilter`, `SanitizingLogFilter`, `install_log_redaction(loggers, *, log_filter=None)`, `sanitize_text`, `safe_log_extra`, `build_safe_log_extra`, `traceparent_ctx`, `get_traceparent_header`, `parse_traceparent`, `is_valid_traceparent`, `generate_w3c_traceparent`.
 - Gotchas: (1) `configure_logging` sets `propagate=False` (breaks `pytest` `caplog` if called at import time; call in `main()`). (2) Always pass `stream=sys.stderr` for stdio MCP/CLI. (3) Never send internal `traceparent` to third-party external APIs. (4) No `service_name` param. (5) `install_log_redaction` skips adding if *any* `SanitizingLogFilter` is already attached.
 
+### `npc-lib-output-kit` (`v0.1.0`, import `npc_lib_output_kit`)
+- Key API (core, `pydantic`-only): `DomainError`, `ErrorCategory`, `ErrorResponse`, `HealthResponse`, `Page`, `PagedResponse`, `PaginationMeta`, `SENSITIVE_FIELD_NAMES`, `VersionResponse`, `escape_md_cell`, `extract_page`, `format_error_markdown`, `format_paged_markdown`, `is_safe_http_url`, `parse_error_payload`, `redact_secrets`, `sanitize_validation_errors`.
+- Key API (optional extra `[fastmcp]`, import `npc_lib_output_kit.fastmcp`): `McpErrorHandlingMiddleware`, `build_mcp_error_result`, `configure_fastmcp_logging`, `mcp_tool_error_handler`, `register_operational_routes`.
+- Gotchas: (1) Base core depends solely on `pydantic` (zero `fastapi`, zero `fastmcp`). (2) `configure_fastmcp_logging` always logs strictly to `sys.stderr` (safe for `stdio` MCP) and delegates to `npc_lib_observability` when installed. (3) `McpErrorHandlingMiddleware` unwraps `DomainError` from `ToolError.__cause__` and translates `ErrorResponse` payloads to `ToolResult(is_error=True)` without leaking tracebacks or secrets. (4) Consumers of `npc-lib-fastapi-kit` must declare `npc-lib-output-kit` in `[tool.uv.sources]`.
+
 ### `npc-lib-fastapi-kit` (`v2.0.2`, import `npc_lib_fastapi_kit`)
 - Key API: `create_app(..., cors_origins=None, cors_origin_regex=None, cors_allow_credentials=False, enable_trace_context=True, include_operational_routes=True, readiness_check=None, readiness_timeout_seconds=5.0, environment=None, max_request_body_bytes=None)`, `DomainError(message, code=None, detail=None, category=None, headers=None)`, `ErrorCategory`, `BaseServiceSettings`, `service_settings_config(env_prefix="")`, `parse_cors_origins`, `validate_http_url`, `validate_positive_finite_float`, `BodySizeLimitMiddleware`, `ErrorResponse`, `STANDARD_ERROR_RESPONSES`, `error_responses`, `Page`, `PaginationMeta.from_page`, `PagedResponse.from_page`, `HealthResponse`, `VersionResponse`.
-- Gotchas: (1) Param is `max_request_body_bytes` (not `max_body_bytes`). (2) `cors_origins` defaults to `None`; `"*"` + `cors_allow_credentials=True` raises `ValueError`. (3) Override `StarletteHTTPException` after `create_app` if legacy tests expect native `{"detail": ...}`. (4) `BaseServiceSettings` sets `env_file=None` and `hide_input_in_errors=True`.
+- Gotchas: (1) Re-exports the 8 canonical contracts and delegates `422` validation error sanitization to `npc-lib-output-kit` (core only, zero `[fastmcp]`). (2) Param is `max_request_body_bytes` (not `max_body_bytes`). (3) `cors_origins` defaults to `None`; `"*"` + `cors_allow_credentials=True` raises `ValueError`. (4) Override `StarletteHTTPException` after `create_app` if legacy tests expect native `{"detail": ...}`. (5) `BaseServiceSettings` sets `env_file=None` and `hide_input_in_errors=True`.
 
 ### `npc-lib-persistence` (`v0.3.2`, import `npc_lib_persistence`)
 - Key API: `Database(url, *, echo=False, pool_pre_ping=True, read_only=False, connect_timeout=None, session_class=None, **engine_kwargs)` (`.engine`, `.session_factory`, `.ready(timeout=5.0)`, `.dispose()`, `.get_session()`, `.transaction()`, `.lifespan(...)`), `DatabaseProtocol`, `lifespan_database`, `SQLAlchemyTimestampMixin`, `TimestampMixin` (`[sqlmodel]`), `async_init_db`, `is_unique_violation`, `ensure_utc`, `to_naive_utc`, `generate_id`.
