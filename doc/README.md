@@ -13,7 +13,8 @@
 5. **Especificación de Alcance (`npc-lib-*`)**: [`01_architecture/LIBS_SCOPE.md`](./01_architecture/LIBS_SCOPE.md)
 6. **Contraste Cross-Proyecto y Mejoras (`npc-lib-*`)**: [`01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md`](./01_architecture/LIBS_CROSS_PROJECT_OPPORTUNITIES.md)
 7. **Catálogo Publicado (8 librerías) y Guía de Migración**: [`01_architecture/PHASE1_MIGRATION_GUIDE.md`](./01_architecture/PHASE1_MIGRATION_GUIDE.md)
-8. **ADR-001 — Diferimiento de Cifrado AEAD (`MultiFernet`)**: [`01_architecture/ADR_001_AEAD_SECRET_ENCRYPTION.md`](./01_architecture/ADR_001_AEAD_SECRET_ENCRYPTION.md)
+8. **Guía de Adopción: Seguridad de Borde y Extra `[auth]` (`npc-lib-fastapi-kit`)**: [`01_architecture/EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md`](./01_architecture/EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md)
+9. **ADR-001 — Diferimiento de Cifrado AEAD (`MultiFernet`)**: [`01_architecture/ADR_001_AEAD_SECRET_ENCRYPTION.md`](./01_architecture/ADR_001_AEAD_SECRET_ENCRYPTION.md)
 
 ## UI / Stitch
 
