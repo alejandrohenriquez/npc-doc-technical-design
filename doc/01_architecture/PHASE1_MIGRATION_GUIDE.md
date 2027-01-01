@@ -92,7 +92,7 @@ with trace_context_scope() as active_traceparent:
 
 ---
 
-### 3.2 `p12nt-lib-fastapi-kit` + `p12nt-lib-settings` → `npc-lib-fastapi-kit` (`v2.1.0`)
+### 3.2 `p12nt-lib-fastapi-kit` + `p12nt-lib-settings` → `npc-lib-fastapi-kit` (`v2.1.0` en `main` · `v2.2.0` `MINOR` listo en `develop`)
 
 - **Cambio de paquete y absorción (`[A3]`)**:
   - `p12nt_lib_fastapi_kit` → `npc_lib_fastapi_kit`.
@@ -101,6 +101,12 @@ with trace_context_scope() as active_traceparent:
   - **Sin prefijo hardcodeado ni lectura implícita de `.env` (`[D1]`, `[S1]`)**: declarar `model_config = service_settings_config(env_prefix="MI_PREFIJO_")`.
   - **Re-export desde `npc-lib-output-kit` (`v2.1.0`)**: los 8 contratos canónicos (`DomainError`, `ErrorCategory`, `ErrorResponse`, `HealthResponse`, `Page`, `PagedResponse`, `PaginationMeta`, `VersionResponse`) y la sanitización `422` (`sanitize_validation_errors`) provienen del núcleo `pydantic`-only de `npc-lib-output-kit`.
   - **CORS y borde (`[S2]`, `[S6]`)**: `cors_origins=None` por defecto; parámetro de límite de payload `max_request_body_bytes` (`BodySizeLimitMiddleware`).
+- **Delta `v2.1.0` → `v2.2.0` (`MINOR`, pendiente `release/v2.2.0`)**: ver referencia completa, firmas 1:1 y matriz de adopción en [`EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md`](./EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md).
+
+| Versión | Estado Gitflow | Incremento SemVer | Superficie agregada / Extra opcional |
+| :--- | :--- | :---: | :--- |
+| **`v2.1.0`** | Publicada en `main` | Base | `19` símbolos base (`create_app`, `BaseServiceSettings`, contratos re-exportados, validadores). |
+| **`v2.2.0`** | Integrada en `develop` (pendiente `release/v2.2.0`) | **`MINOR`** | **`42` símbolos totales**: +`15` primitivas de borde (`RateLimit*`, `trusted_proxies`, CSRF `Origin`/`Referer`, `CookiePolicy`/cookies `HttpOnly`, `validate_production_secret`, `validate_auth_enabled_in_production`) y +`8` de autenticación/auditoría Zero-PII (`Argon2idPasswordVerifier` bajo extra opcional **`[auth]`** con `argon2-cffi>=23.1.0`, `InMemoryRevokedTokenStore`, `normalize_login_identifier`, `validate_argon2id_hash_format`, `build_auth_audit_event`). |
 
 ```python
 from npc_lib_fastapi_kit import (
