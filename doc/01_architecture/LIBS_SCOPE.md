@@ -1,7 +1,7 @@
 # Especificación de Alcance (Scope) — Librerías `npc-lib-*`
 
 > **Proyecto**: NP Common (`NPC`)
-> **Versión documental**: `0.6.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
+> **Versión documental**: `0.7.0` (`2027-01-01`, SemVer 2.0.0 — `[Q5]`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0`)
 > **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **8 librerías compartidas (`npc-lib-*`)** (Fase 1 + Fase 2) en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
 
@@ -26,7 +26,7 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` / `NPC-9` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `npc_lib_observability` | Ninguna |
 | **`npc-lib-output-kit`** | Fase 2 | `lib` | `NPC-7` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_output_kit` | Ninguna (extra `[fastmcp]` deprecado) |
-| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.1.0`** (`v2.1.0`) | `npc_lib_fastapi_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` / `NPC-7` / `NPC-11` / `NPC-12` (`DONE`) | **`2.2.0`** (`v2.2.0`) | `npc_lib_fastapi_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); extra opcional `[auth]` (`argon2-cffi`); opcional en runtime: `npc-lib-observability` |
 | **`npc-lib-fastmcp-kit`** | Fase 2 | `lib` | `NPC-8` (`DONE`) | **`0.1.0`** (`v0.1.0`) | `npc_lib_fastmcp_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
 | **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` / `NPC-9` (`DONE`) | **`0.7.0`** (`v0.7.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
 | **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
@@ -39,8 +39,8 @@ flowchart TD
         Obs["npc-lib-observability (v0.3.0)"]
         OutputKit["npc-lib-output-kit (v0.2.0)
 core pydantic"]
-        FastAPI["npc-lib-fastapi-kit (v2.1.0)
-+ BaseServiceSettings parametrizable"]
+        FastAPI["npc-lib-fastapi-kit (v2.2.0)
++ BaseServiceSettings, borde y [auth]"]
         FastMCP["npc-lib-fastmcp-kit (v0.1.0)
 + BaseMcpSettings parametrizable"]
         WebClient["npc-lib-web-client (v0.7.0)"]
@@ -170,11 +170,12 @@ Estandarizar la observabilidad mínima (`[S4]`, `[S6]`) en aplicaciones Python A
 - **Historia**: `NPC-3` · **Capa**: `lib` (`[A2]`)
 - **Paquete Python objetivo**: `npc_lib_fastapi_kit` (repositorio `github.com/alejandrohenriquez/npc-lib-fastapi-kit`)
 - **Origen semilla en disco**: `p12nt-lib-fastapi-kit` (`v1.0.0`) + absorción de `p12nt-lib-settings` (<50 LOC, `[A3]`)
-- **Dependencias runtime permitidas**: `fastapi`, `pydantic`, `pydantic-settings` y **`npc-lib-output-kit>=0.1.0`** (núcleo puro, sin `[fastmcp]`), re-exportando sin *breaking changes* (`[D2]`) los 8 contratos canónicos (`DomainError`, `ErrorCategory`, `ErrorResponse`, `HealthResponse`, `Page`, `PagedResponse`, `PaginationMeta`, `VersionResponse`) y reutilizando `sanitize_validation_errors`. Integración con `npc-lib-observability` **estrictamente opcional** (detección segura en tiempo de ejecución cuando el consumidor habilita `enable_trace_context`).
+- **Dependencias runtime permitidas**: `fastapi`, `pydantic`, `pydantic-settings` y **`npc-lib-output-kit>=0.1.0`** (núcleo puro, sin `[fastmcp]`), re-exportando sin *breaking changes* (`[D2]`) los 8 contratos canónicos (`DomainError`, `ErrorCategory`, `ErrorResponse`, `HealthResponse`, `Page`, `PagedResponse`, `PaginationMeta`, `VersionResponse`) y reutilizando `sanitize_validation_errors` y `redact_secrets`. Extra opcional `[auth]`: `argon2-cffi>=23.1.0` (carga perezosa exclusivamente al instanciar `Argon2idPasswordVerifier`). Integración con `npc-lib-observability` **estrictamente opcional** (detección segura en tiempo de ejecución cuando el consumidor habilita `enable_trace_context`).
+- **Versión y referencia técnica**: publicada en `main` como **`v2.2.0`** (`42` símbolos totales en `__all__`, incluyendo `edge-security` `NPC-11.1` y `optional-auth` `NPC-12.1`). Ver guía completa y firmas 1:1 en [`EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md`](./EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md).
 
 #### Propósito
 
-Proveer el kit de *bootstrapping* HTTP canónico para servicios y BFFs FastAPI: factoría `create_app`, taxonomía de errores de dominio desacoplada de códigos HTTP, manejadores globales con sobre de error uniforme, esquemas estándar de salud y paginación, y **clase/factory base de configuración de servicio parametrizable** (`env_prefix` explícito, cero lectura implícita de `.env`).
+Proveer el kit de *bootstrapping* HTTP canónico para servicios y BFFs FastAPI: factoría `create_app`, taxonomía de errores de dominio desacoplada de códigos HTTP, manejadores globales con sobre de error uniforme, esquemas estándar de salud y paginación, **configuración base parametrizable** (`env_prefix` explícito, cero `.env`), **primitivas de seguridad de borde** (*rate limiting*, CSRF `Origin`/`Referer`, cookies `HttpOnly` y guardas *fail-fast* de producción) y **extra opcional `[auth]` + auditoría Zero-PII**.
 
 #### Alcance Incluido (*In-Scope*)
 
@@ -195,30 +196,48 @@ Proveer el kit de *bootstrapping* HTTP canónico para servicios y BFFs FastAPI: 
    - `HealthResponse(status="ok", service=None, version=None)` y `VersionResponse(service, version, environment=None)`.
    - `PaginationMeta(total_count=None, next_page_token=None, page=None, page_size=None, has_next=False)` con factory `PaginationMeta.from_page(page, page_size, total_count)`.
    - `PagedResponse[T](data: list[T], meta: PaginationMeta | None = None)` con propiedad `.items` y factory `PagedResponse.from_page(page_obj, ...)`.
-5. **Módulo base de configuración parametrizable (absorción de `p12nt-lib-settings`, `[A3]`, `[D1]`, `[S1]`)**:
+5. **Módulo base de configuración parametrizable y guardas de producción (`[A3]`, `[D1]`, `[S1]`)**:
    - Tipos literales canónicos: `Environment = Literal["development", "staging", "production"]` y `LogLevel = Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"]`.
    - Clase base `BaseServiceSettings(BaseSettings)` con `env_file=None`, `extra="ignore"`, `hide_input_in_errors=True` y helper `service_settings_config(env_prefix=...)` — **`env_prefix` explícito configurado por el consumidor** y **cero lectura implícita de `.env`**.
-   - Validadores puros reutilizables de configuración: `parse_cors_origins`, `validate_http_url`, `validate_positive_finite_float`.
+   - Validadores puros reutilizables: `parse_cors_origins`, `validate_http_url`, `validate_positive_finite_float`, y guardas *fail-fast* para `staging`/`production`: `validate_production_secret` (tiempo constante `hmac.compare_digest` contra `forbidden_defaults`, `min_bytes` UTF-8 sin filtrar secretos en `ValueError`) y `validate_auth_enabled_in_production`.
+6. **Primitivas de seguridad de borde (`v2.2.0` `MINOR`, `NPC-11.1`, `[S2]`, `[S6]`)**:
+   - *Rate limiting* por ventana deslizante: contratos `pure-stdlib` (`RateLimitPolicy`, `RateLimitDecision`, `RateLimitStorePort`), implementación acotada `InMemoryRateLimitStore` (`OrderedDict`, `asyncio.Lock()`, purga antes de evictar), `extract_client_ip` (resolución de derecha a izquierda detrás de `trusted_proxies` validados por CIDR) y `create_rate_limit_dependency` (HTTP `429` + `Retry-After`).
+   - Protección CSRF `Origin`/`Referer`: `extract_request_origin` (precedencia estricta de `Origin`), `verify_csrf_origin` y `create_csrf_dependency` (omisión de métodos seguros, validación de cookie con modo `require_on_missing_cookie=True` para *login-CSRF*, rechazo de `"*"`, `fullmatch` de regex y HTTP `403` `CSRF_FORBIDDEN`).
+   - Cookies `HttpOnly` simétricas: `SameSite`, `CookiePolicy` (rechaza `httponly != True`), `set_httponly_cookie` (anti-CRLF/NUL) y `clear_httponly_cookie` (atributos simétricos).
+7. **Extra opcional `[auth]` y auditoría Zero-PII (`v2.2.0` `MINOR`, `NPC-12.1`, `[S1]`, `[S6]`)**:
+   - Verificador perezoso `Argon2idPasswordVerifier` (`argon2-cffi>=23.1.0` solo con extra `[auth]`, `Type.ID`, ruta *dummy* de tiempo constante, métodos síncronos para invocar vía `asyncio.to_thread`).
+   - Utilidades *pure-stdlib*: `normalize_login_identifier`, `validate_argon2id_hash_format`, puerto `TokenRevocationStorePort`, store acotado `InMemoryRevokedTokenStore` (expiración perezosa + `purge_expired`), y constructor Zero-PII `build_auth_audit_event` (`DEFAULT_ALLOWED_AUDIT_METADATA_FIELDS`, `FORBIDDEN_AUDIT_FIELDS`, `redact_secrets`, UTC `"Z"`).
 
-#### Superficie de API Pública (`npc_lib_fastapi_kit.__all__`)
+#### Superficie de API Pública (`npc_lib_fastapi_kit.__all__`, `42` símbolos)
 
 | Símbolo | Capa | Rol |
 | :--- | :--- | :--- |
-| `DomainError`, `ErrorCategory` | `domain` | Excepción base de dominio (con `headers` opcionales) y categorías semánticas. |
-| `Page[T]` | `domain` | Contenedor de paginación puro (stdlib) para repositorios y casos de uso. |
+| `DomainError`, `ErrorCategory` | `domain` | Excepción base de dominio (con `headers` opcionales) y categorías semánticas RFC 9110. |
+| `Page` | `domain` | Contenedor de paginación puro (stdlib) para repositorios y casos de uso. |
 | `Environment`, `LogLevel` | `domain` | Literales canónicos de entorno y nivel de log. |
-| `create_app(...)` | `infrastructure` | Factoría FastAPI (`cors_origins=None` default, `cors_origin_regex`, `readiness_check`, `/version`, `max_request_body_bytes`). |
+| `RateLimitPolicy`, `RateLimitDecision`, `RateLimitStorePort` | `domain` | Contratos y puerto `Protocol` *pure-stdlib* para *rate limiting*. |
+| `CookiePolicy`, `SameSite` | `domain` | Contrato inmutable y literales `"lax"` / `"strict"` para cookies `HttpOnly`. |
+| `TokenRevocationStorePort` | `domain` | Puerto `Protocol` *pure-stdlib* para revocación asíncrona de `jti`. |
+| `normalize_login_identifier`, `validate_argon2id_hash_format` | `domain` | Normalización segura de identificador de login y validación PHC `$argon2id$` sin fugas. |
+| `DEFAULT_ALLOWED_AUDIT_METADATA_FIELDS`, `FORBIDDEN_AUDIT_FIELDS`, `build_auth_audit_event` | `domain` | Constructor Zero-PII de eventos de auditoría UTC con lista blanca *fail-closed* y `redact_secrets`. |
+| `create_app` | `infrastructure` | Factoría FastAPI (`cors_origins=None` default, `cors_origin_regex`, `readiness_check`, `/version`, `max_request_body_bytes`). |
 | `BodySizeLimitMiddleware` | `infrastructure` | Middleware ASGI puro para límite de payload HTTP `413` (`[S6]`). |
 | `ErrorResponse`, `STANDARD_ERROR_RESPONSES`, `error_responses` | `infrastructure` | Sobre de error inmutable y contratos OpenAPI reutilizables. |
 | `HealthResponse`, `VersionResponse` | `infrastructure` | Esquemas inmutables de respuestas `/health`, `/ready` y `/version`. |
-| `PagedResponse[T]`, `PaginationMeta` | `infrastructure` | Envoltorio genérico de paginación y metadatos (con factories `from_page`). |
+| `PagedResponse`, `PaginationMeta` | `infrastructure` | Envoltorio genérico de paginación y metadatos (con factories `from_page`). |
 | `BaseServiceSettings`, `service_settings_config` | `infrastructure` | Configuración base Pydantic Settings (`env_file=None`, `hide_input_in_errors=True`, `env_prefix` explícito). |
 | `parse_cors_origins`, `validate_http_url`, `validate_positive_finite_float` | `infrastructure` | Validadores puros reutilizables de configuración. |
+| `validate_production_secret`, `validate_auth_enabled_in_production` | `infrastructure` | Guardas *fail-fast* para secretos y bandera de autenticación en `staging`/`production`. |
+| `InMemoryRateLimitStore`, `extract_client_ip`, `create_rate_limit_dependency` | `infrastructure` | Store acotado en memoria, extracción IP `trusted_proxies` y dependencia HTTP `429`. |
+| `extract_request_origin`, `verify_csrf_origin`, `create_csrf_dependency` | `infrastructure` | Extracción y validación CSRF `Origin`/`Referer` con dependencia HTTP `403`. |
+| `set_httponly_cookie`, `clear_httponly_cookie` | `infrastructure` | Emisión y expiración simétrica de cookies `HttpOnly`. |
+| `Argon2idPasswordVerifier` | `infrastructure` | Hasher/verificador Argon2id con carga perezosa (`[auth]`) y ruta *dummy* constante. |
+| `InMemoryRevokedTokenStore` | `infrastructure` | Store acotado en memoria (`OrderedDict` + `asyncio.Lock`) para revocación `jti`. |
 
 #### Alcance Excluido (*Out-of-Scope*)
 
-- Autenticación, autorización, verificación JWT/OAuth2 o políticas RBAC específicas de un proyecto consumidor (`[D1]`, `[S2]`).
-- Rate limiting con almacenamiento distribuido (Redis/BD) o reglas WAF específicas de despliegue.
+- Flujos específicos de autenticación/autorización del consumidor (emisión y verificación JWT, flujos OAuth2/OIDC, políticas RBAC y modelos de usuario/sesión, `[D1]`, `[S2]`).
+- Stores distribuidos para *rate limiting* o revocación de tokens (Redis, PostgreSQL u otro backend compartido por múltiples réplicas); la librería provee los puertos `RateLimitStorePort` / `TokenRevocationStorePort` e implementaciones acotadas en memoria.
 - Persistencia, sesiones SQLModel, clientes HTTP salientes o colas de mensajería.
 - Routers de negocio, DTOs de dominio de consumidores o lógica de paginación SQL.
 - Lectura automática de archivos `.env` o secretos por defecto (`[S1]`).
@@ -476,7 +495,7 @@ sequenceDiagram
 | Configuración base (`environment`, `log_level`, `service_name`) y validadores | `npc-lib-fastapi-kit` (`BaseServiceSettings` sin `.env`, `parse_cors_origins`) | Subclase con `env_prefix` propio + variables específicas de dominio |
 | Logging JSON, redacción de secretos/DSN y correlación W3C `traceparent` | `npc-lib-observability` | Invocación en *composition root* + nombres de eventos de negocio Zero-PII |
 | Contratos canónicos de salida, parsers tolerantes, redacción de secretos, renderers Markdown y helpers opcionales `[fastmcp]` | `npc-lib-output-kit` (re-exportado por `npc-lib-fastapi-kit`) | Esquemas de negocio, mensajes de usuario y wiring en `create_app` / `FastMCP` |
-| Factory FastAPI, handlers de error `422` sanitizados, `BodySizeLimitMiddleware`, `/health`/`/ready`/`/version`, `PagedResponse` | `npc-lib-fastapi-kit` | Routers `/api/v1/*`, auth/authz (`[S2]`), rate limiting (`[S6]`), DTOs de negocio |
+| Factory FastAPI, handlers `422`, `BodySizeLimitMiddleware`, `/health`/`/ready`/`/version`, `PagedResponse`, primitivas de borde (`rate-limit`, CSRF, `HttpOnly`, guardas) y extra `[auth]` (`v2.2.0`) | `npc-lib-fastapi-kit` | Routers `/api/v1/*`, flujos JWT/OAuth2/RBAC (`[S2]`), stores distribuidos Redis/BD (`RateLimitStorePort`, `TokenRevocationStorePort`), DTOs de negocio |
 | Factory/runner FastMCP (`stdio`/`http`/`sse`), `BaseMcpSettings`, `/health`/`/ready`/`/version`, logging `stderr`, `traceparent` y errores de tools | `npc-lib-fastmcp-kit` | Tools/resources/prompts de negocio y delegación a `svc` |
 | Cliente HTTP declarativo (`web_client.yaml`, `headers` por llamada, retries idempotentes, paginación `data`+`meta`/`items`) | `npc-lib-web-client` | Archivo `web_client.yaml`, env vars `<PREFIX>_<SVC>_*`, mappers y puertos de dominio |
 | Motor async SQLAlchemy/`asyncpg` (+ extra `[sqlmodel]`), `DatabaseProtocol`, `transaction()`, `read_only`, `TimestampMixin`, `async_init_db` | `npc-lib-persistence` | Modelos 3FN (`[S5]`), migraciones reversibles (`[S3]`), repositorios |
