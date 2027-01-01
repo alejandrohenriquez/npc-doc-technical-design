@@ -16,7 +16,7 @@ Todas las librerías cumplen `requires-python = ">=3.12"` (`[A3]`), `__all__` ex
 | :--- | :--- | :---: | :---: | :---: | :--- |
 | **`npc-lib-observability`** | `npc_lib_observability` | Fase 1 · `NPC-2` / `NPC-9.1` | **`0.3.0`** (`v0.3.0`) | `aedd9da` | Incluye `trace_context_scope` para workers/daemons/CLIs (`OBS-5`). |
 | **`npc-lib-output-kit`** | `npc_lib_output_kit` | Fase 2 · `NPC-7` / `NPC-8.2` | **`0.2.0`** (`v0.2.0`) | `4f87b36` | Core `pydantic`-only; extra `[fastmcp]` deprecado (`DeprecationWarning`). |
-| **`npc-lib-fastapi-kit`** | `npc_lib_fastapi_kit` | Fase 1 · `NPC-3` / `NPC-7.2` | **`2.1.0`** (`v2.1.0`) | `67b87cb` | Re-exporta los 8 contratos canónicos de `npc-lib-output-kit`; `npc-lib-observability` opcional. |
+| **`npc-lib-fastapi-kit`** | `npc_lib_fastapi_kit` | Fase 1 · `NPC-3` / `NPC-7.2` / `NPC-11.1` / `NPC-12.1` | **`2.2.0`** (`v2.2.0`) | `0c7c422` | Re-exporta los 8 contratos canónicos de `npc-lib-output-kit`; primitivas de borde + extra opcional `[auth]` (`argon2-cffi`); `npc-lib-observability` opcional. |
 | **`npc-lib-fastmcp-kit`** | `npc_lib_fastmcp_kit` | Fase 2 · `NPC-8.1` | **`0.1.0`** (`v0.1.0`) | `5f1bbf1` | Re-exporta los 17 símbolos core de `npc-lib-output-kit`; `npc-lib-observability` opcional. |
 | **`npc-lib-web-client`** | `npc_lib_web_client` | Fase 1 · `NPC-4` / `NPC-9.2` | **`0.7.0`** (`v0.7.0`) | `ef7fc3d` | Incluye `validate_outbound_url` anti-SSRF (stdlib puro, `[S6]`) y `npc_lib_web_client.testing`. |
 | **`npc-lib-persistence`** | `npc_lib_persistence` | Fase 1 · `NPC-5` | **`0.3.2`** (`v0.3.2`) | `409c081` | Extra opcional `[sqlmodel]` (`sqlmodel` + `pydantic`). |
@@ -51,7 +51,7 @@ dependencies = [
 [tool.uv.sources]
 npc-lib-observability = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-observability.git", tag = "v0.3.0" }
 npc-lib-output-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-output-kit.git", tag = "v0.2.0" }
-npc-lib-fastapi-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastapi-kit.git", tag = "v2.1.0" }
+npc-lib-fastapi-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastapi-kit.git", tag = "v2.2.0" }
 npc-lib-fastmcp-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-fastmcp-kit.git", tag = "v0.1.0" }
 npc-lib-web-client = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-web-client.git", tag = "v0.7.0" }
 npc-lib-persistence = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-persistence.git", tag = "v0.3.2" }
@@ -92,7 +92,7 @@ with trace_context_scope() as active_traceparent:
 
 ---
 
-### 3.2 `p12nt-lib-fastapi-kit` + `p12nt-lib-settings` → `npc-lib-fastapi-kit` (`v2.1.0` en `main` · `v2.2.0` `MINOR` listo en `develop`)
+### 3.2 `p12nt-lib-fastapi-kit` + `p12nt-lib-settings` → `npc-lib-fastapi-kit` (`v2.2.0`)
 
 - **Cambio de paquete y absorción (`[A3]`)**:
   - `p12nt_lib_fastapi_kit` → `npc_lib_fastapi_kit`.
@@ -101,12 +101,12 @@ with trace_context_scope() as active_traceparent:
   - **Sin prefijo hardcodeado ni lectura implícita de `.env` (`[D1]`, `[S1]`)**: declarar `model_config = service_settings_config(env_prefix="MI_PREFIJO_")`.
   - **Re-export desde `npc-lib-output-kit` (`v2.1.0`)**: los 8 contratos canónicos (`DomainError`, `ErrorCategory`, `ErrorResponse`, `HealthResponse`, `Page`, `PagedResponse`, `PaginationMeta`, `VersionResponse`) y la sanitización `422` (`sanitize_validation_errors`) provienen del núcleo `pydantic`-only de `npc-lib-output-kit`.
   - **CORS y borde (`[S2]`, `[S6]`)**: `cors_origins=None` por defecto; parámetro de límite de payload `max_request_body_bytes` (`BodySizeLimitMiddleware`).
-- **Delta `v2.1.0` → `v2.2.0` (`MINOR`, pendiente `release/v2.2.0`)**: ver referencia completa, firmas 1:1 y matriz de adopción en [`EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md`](./EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md).
+- **Delta `v2.1.0` → `v2.2.0` (`MINOR`, publicado en `main`)**: ver referencia completa, firmas 1:1 y matriz de adopción en [`EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md`](./EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md).
 
 | Versión | Estado Gitflow | Incremento SemVer | Superficie agregada / Extra opcional |
 | :--- | :--- | :---: | :--- |
-| **`v2.1.0`** | Publicada en `main` | Base | `19` símbolos base (`create_app`, `BaseServiceSettings`, contratos re-exportados, validadores). |
-| **`v2.2.0`** | Integrada en `develop` (pendiente `release/v2.2.0`) | **`MINOR`** | **`42` símbolos totales**: +`15` primitivas de borde (`RateLimit*`, `trusted_proxies`, CSRF `Origin`/`Referer`, `CookiePolicy`/cookies `HttpOnly`, `validate_production_secret`, `validate_auth_enabled_in_production`) y +`8` de autenticación/auditoría Zero-PII (`Argon2idPasswordVerifier` bajo extra opcional **`[auth]`** con `argon2-cffi>=23.1.0`, `InMemoryRevokedTokenStore`, `normalize_login_identifier`, `validate_argon2id_hash_format`, `build_auth_audit_event`). |
+| **`v2.1.0`** | Previa en `main` | Base | `19` símbolos base (`create_app`, `BaseServiceSettings`, contratos re-exportados, validadores). |
+| **`v2.2.0`** | Publicada en `main` | **`MINOR`** | **`42` símbolos totales**: +`15` primitivas de borde (`RateLimit*`, `trusted_proxies`, CSRF `Origin`/`Referer`, `CookiePolicy`/cookies `HttpOnly`, `validate_production_secret`, `validate_auth_enabled_in_production`) y +`8` de autenticación/auditoría Zero-PII (`Argon2idPasswordVerifier` bajo extra opcional **`[auth]`** con `argon2-cffi>=23.1.0`, `InMemoryRevokedTokenStore`, `normalize_login_identifier`, `validate_argon2id_hash_format`, `build_auth_audit_event`). |
 
 ```python
 from npc_lib_fastapi_kit import (

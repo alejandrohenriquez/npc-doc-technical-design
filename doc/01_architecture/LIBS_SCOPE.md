@@ -1,7 +1,7 @@
 # Especificación de Alcance (Scope) — Librerías `npc-lib-*`
 
 > **Proyecto**: NP Common (`NPC`)
-> **Versión documental**: `0.6.0` (`2026-12-30`, SemVer 2.0.0 — `[Q5]`)
+> **Versión documental**: `0.7.0` (`2027-01-01`, SemVer 2.0.0 — `[Q5]`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0`)
 > **Ámbito**: Definición normativa del alcance incluido (*In-Scope*), exclusiones explícitas (*Out-of-Scope*), superficie contractual (`__all__`), arquitectura interna y decisiones `P0`+`P1` para las **8 librerías compartidas (`npc-lib-*`)** (Fase 1 + Fase 2) en el workspace `np-common`. Las plantillas Copier (`npc-template-*`) fueron descartadas formalmente (`CONSTITUTION.md v2.0.0`, `[A7]`).
 
@@ -26,7 +26,7 @@ El workspace `np-common` concentra las librerías técnicas Python reutilizables
 | :--- | :---: | :---: | :---: | :---: | :--- | :--- |
 | **`npc-lib-observability`** | Fase 1 | `lib` | `NPC-2` / `NPC-9` (`DONE`) | **`0.3.0`** (`v0.3.0`) | `npc_lib_observability` | Ninguna |
 | **`npc-lib-output-kit`** | Fase 2 | `lib` | `NPC-7` (`DONE`) | **`0.2.0`** (`v0.2.0`) | `npc_lib_output_kit` | Ninguna (extra `[fastmcp]` deprecado) |
-| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` (`DONE`) | **`2.1.0`** (`v2.1.0`) | `npc_lib_fastapi_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
+| **`npc-lib-fastapi-kit`** | Fase 1 | `lib` | `NPC-3` / `NPC-7` / `NPC-11` / `NPC-12` (`DONE`) | **`2.2.0`** (`v2.2.0`) | `npc_lib_fastapi_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); extra opcional `[auth]` (`argon2-cffi`); opcional en runtime: `npc-lib-observability` |
 | **`npc-lib-fastmcp-kit`** | Fase 2 | `lib` | `NPC-8` (`DONE`) | **`0.1.0`** (`v0.1.0`) | `npc_lib_fastmcp_kit` | Base: `npc-lib-output-kit` (sin `[fastmcp]`); opcional en runtime: `npc-lib-observability` |
 | **`npc-lib-web-client`** | Fase 1 | `lib` | `NPC-4` / `NPC-9` (`DONE`) | **`0.7.0`** (`v0.7.0`) | `npc_lib_web_client` | Ninguna (hook `header_provider` desacoplado de `observability`) |
 | **`npc-lib-persistence`** | Fase 1 | `lib` | `NPC-5` (`DONE`) | **`0.3.2`** (`v0.3.2`) | `npc_lib_persistence` | Ninguna (extra opcional `[sqlmodel]`) |
@@ -39,8 +39,8 @@ flowchart TD
         Obs["npc-lib-observability (v0.3.0)"]
         OutputKit["npc-lib-output-kit (v0.2.0)
 core pydantic"]
-        FastAPI["npc-lib-fastapi-kit (v2.1.0)
-+ BaseServiceSettings parametrizable"]
+        FastAPI["npc-lib-fastapi-kit (v2.2.0)
++ BaseServiceSettings, borde y [auth]"]
         FastMCP["npc-lib-fastmcp-kit (v0.1.0)
 + BaseMcpSettings parametrizable"]
         WebClient["npc-lib-web-client (v0.7.0)"]
@@ -171,7 +171,7 @@ Estandarizar la observabilidad mínima (`[S4]`, `[S6]`) en aplicaciones Python A
 - **Paquete Python objetivo**: `npc_lib_fastapi_kit` (repositorio `github.com/alejandrohenriquez/npc-lib-fastapi-kit`)
 - **Origen semilla en disco**: `p12nt-lib-fastapi-kit` (`v1.0.0`) + absorción de `p12nt-lib-settings` (<50 LOC, `[A3]`)
 - **Dependencias runtime permitidas**: `fastapi`, `pydantic`, `pydantic-settings` y **`npc-lib-output-kit>=0.1.0`** (núcleo puro, sin `[fastmcp]`), re-exportando sin *breaking changes* (`[D2]`) los 8 contratos canónicos (`DomainError`, `ErrorCategory`, `ErrorResponse`, `HealthResponse`, `Page`, `PagedResponse`, `PaginationMeta`, `VersionResponse`) y reutilizando `sanitize_validation_errors` y `redact_secrets`. Extra opcional `[auth]`: `argon2-cffi>=23.1.0` (carga perezosa exclusivamente al instanciar `Argon2idPasswordVerifier`). Integración con `npc-lib-observability` **estrictamente opcional** (detección segura en tiempo de ejecución cuando el consumidor habilita `enable_trace_context`).
-- **Versión y referencia técnica**: publicada en `main` como `v2.1.0` (`19` símbolos base); las capacidades `edge-security` (`NPC-11.1`) y `optional-auth` (`NPC-12.1`) están integradas en `develop` listas para `release/v2.2.0` (`MINOR`, `42` símbolos totales). Ver guía completa y firmas 1:1 en [`EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md`](./EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md).
+- **Versión y referencia técnica**: publicada en `main` como **`v2.2.0`** (`42` símbolos totales en `__all__`, incluyendo `edge-security` `NPC-11.1` y `optional-auth` `NPC-12.1`). Ver guía completa y firmas 1:1 en [`EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md`](./EDGE_SECURITY_AND_AUTH_ADOPTION_GUIDE.md).
 
 #### Propósito
 

@@ -2,19 +2,19 @@
 
 > **Proyecto**: NP Common (`NPC`)
 > **Constitución vigente**: [`npc-doc-constitution/CONSTITUTION.md`](../../../npc-doc-constitution/CONSTITUTION.md) (`v2.0.0` — `[D1]`, `[D2]`, `[A1]`, `[A3]`, `[A5]`, `[S1]`, `[S2]`, `[S6]`, `[S7]`, `[Q5]`, `[Q6]`)
-> **Capacidades productoras integradas en `develop`**: `edge-security` (`NPC-11.1`) y `optional-auth` (`NPC-12.1`) en `npc-lib-fastapi-kit` (pendientes de promoción en `release/v2.2.0`)
+> **Capacidades productoras publicadas en `main` (`v2.2.0`)**: `edge-security` (`NPC-11.1`) y `optional-auth` (`NPC-12.1`) en `npc-lib-fastapi-kit`
 > **Ámbito**: Referencia técnica 1:1 de los **42 símbolos** exportados en `npc_lib_fastapi_kit.__all__`, invariantes de seguridad de borde, uso seguro del extra opcional `[auth]` con `asyncio.to_thread`, auditoría Zero-PII y matriz separada de adopción por proyecto consumidor.
 
 ---
 
 ## 1. Versionado SemVer (`v2.1.0` → `v2.2.0`) y Pines Inmutables
 
-La rama `main` publicada de `npc-lib-fastapi-kit` permanece en **`v2.1.0`** (`19` símbolos base). Las capacidades de seguridad de borde (`NPC-11.1`, `15` símbolos) y el extra opcional `[auth]` + auditoría Zero-PII (`NPC-12.1`, `8` símbolos) están integradas en `develop` listas para **`release/v2.2.0`** (`MINOR`, `42` símbolos totales).
+La rama `main` publicada de `npc-lib-fastapi-kit` se encuentra en **`v2.2.0`** (`42` símbolos totales), incorporando las capacidades de seguridad de borde (`NPC-11.1`, `15` símbolos) y el extra opcional `[auth]` + auditoría Zero-PII (`NPC-12.1`, `8` símbolos) sobre la base `v2.1.0` (`19` símbolos).
 
 | Versión | Estado Gitflow (`[Q6]`) | Incremento SemVer (`[Q5]`) | Símbolos en `__all__` | Cambios en `[project].dependencies` | Extra opcional `[auth]` |
 | :--- | :--- | :---: | :---: | :--- | :--- |
-| **`v2.1.0`** | Publicada en `main` | Base | `19` | `pydantic`, `pydantic-settings`, `fastapi`, `npc-lib-output-kit` | No disponible |
-| **`v2.2.0`** | Integrada en `develop` (pendiente `release/v2.2.0`) | **`MINOR`** (compatible hacia atrás) | **`42`** (`19` + `15` + `8`) | **Ninguno** (mismas 4 dependencias base) | `auth = ["argon2-cffi>=23.1.0"]` |
+| **`v2.1.0`** | Previa en `main` | Base | `19` | `pydantic`, `pydantic-settings`, `fastapi`, `npc-lib-output-kit` | No disponible |
+| **`v2.2.0`** | Publicada en `main` | **`MINOR`** (compatible hacia atrás) | **`42`** (`19` + `15` + `8`) | **Ninguno** (mismas 4 dependencias base) | `auth = ["argon2-cffi>=23.1.0"]` |
 
 ### 1.1 Instalación Inmutable con `uv` (`[tool.uv.sources]`)
 
@@ -51,7 +51,6 @@ npc-lib-output-kit = { git = "ssh://git@github.com/alejandrohenriquez/npc-lib-ou
 > - `import npc_lib_fastapi_kit` **no** importa `argon2` en `sys.modules`.
 > - Las utilidades *pure-stdlib* de `optional-auth` (`TokenRevocationStorePort`, `InMemoryRevokedTokenStore`, `normalize_login_identifier`, `validate_argon2id_hash_format`, `build_auth_audit_event`, `DEFAULT_ALLOWED_AUDIT_METADATA_FIELDS`, `FORBIDDEN_AUDIT_FIELDS`) funcionan sin instalar `[auth]`.
 > - `Argon2idPasswordVerifier()` carga `argon2` dentro de `__init__`; si falta `argon2-cffi`, lanza `ImportError("argon2-cffi is required for Argon2idPasswordVerifier. Install optional extra 'npc-lib-fastapi-kit[auth]'.")`.
-> - Mientras `release/v2.2.0` no se promocione a `main`, el tag publicado en el catálogo sigue siendo `v2.1.0`.
 
 ---
 
@@ -508,5 +507,5 @@ app.include_router(router)
 | Proyecto / Historias | Alcance de Adopción | Pines `[tool.uv.sources]` y Restricciones |
 | :--- | :--- | :--- |
 | **`NPF` (`NPF-125`, `NPF-126`)** | **Opt-in condicionado a `NPF [A1]`**. El núcleo de NP Factory (`npf-*`) es autocontenido por mandato constitucional (`NPF [A1]`); no existe acoplamiento obligatorio hacia `npc-lib-fastapi-kit`. Cualquier adopción de guardas de borde o `[auth]` en `NPF-125`/`NPF-126` debe decidirse explícitamente mediante ADR en `npf-doc-technical-design`. | Si se aprueba ADR opt-in tras `release/v2.2.0`: fijar `npc-lib-fastapi-kit[auth]` (`tag = "v2.2.0"`) + `npc-lib-output-kit` (`tag = "v0.2.0"`) respetando `env_prefix="NPF_"` y sin alterar el autocontenido del resto de `npf-*`. |
-| **`OPENDATA` (`OPENDATA-37`, `OPENDATA-38`)** | **Adopción directa en `BFF` / `svc`**. Integrar `create_rate_limit_dependency` (`trusted_proxies` configurado por entorno), `create_csrf_dependency` (`require_on_missing_cookie=True` en login), `CookiePolicy`/`set_httponly_cookie`/`clear_httponly_cookie`, `validate_production_secret`/`validate_auth_enabled_in_production`, `Argon2idPasswordVerifier` vía `asyncio.to_thread`, `InMemoryRevokedTokenStore` y `build_auth_audit_event`. | Fijar `npc-lib-fastapi-kit[auth]` (`tag = "v2.2.0"` cuando se promocione `release/v2.2.0`) + `npc-lib-output-kit` (`tag = "v0.2.0"`), usando `env_prefix="OPENDATA_"` sin lectura implícita de `.env` (`[S1]`). |
-| **`P12NT` (`P12NT-94`)** | **Migración progresiva desde lógica local de borde/auth**. Reemplazar implementaciones locales de rate limiting en memoria, validación CSRF por `Origin`, helpers de cookies `HttpOnly`, validadores de secretos de producción y verificación Argon2id en BFF/`svc` por las primitivas de `npc-lib-fastapi-kit`. | Fijar `npc-lib-fastapi-kit[auth]` (`tag = "v2.2.0"` cuando se promocione `release/v2.2.0`) + `npc-lib-output-kit` (`tag = "v0.2.0"`), manteniendo `env_prefix="P12NT_"` explícito y flujo Gitflow (`feature/*`, `[Q6]`). |
+| **`OPENDATA` (`OPENDATA-37`, `OPENDATA-38`)** | **Adopción directa en `BFF` / `svc`**. Integrar `create_rate_limit_dependency` (`trusted_proxies` configurado por entorno), `create_csrf_dependency` (`require_on_missing_cookie=True` en login), `CookiePolicy`/`set_httponly_cookie`/`clear_httponly_cookie`, `validate_production_secret`/`validate_auth_enabled_in_production`, `Argon2idPasswordVerifier` vía `asyncio.to_thread`, `InMemoryRevokedTokenStore` y `build_auth_audit_event`. | Fijar `npc-lib-fastapi-kit[auth]` (`tag = "v2.2.0"`) + `npc-lib-output-kit` (`tag = "v0.2.0"`), usando `env_prefix="OPENDATA_"` sin lectura implícita de `.env` (`[S1]`). |
+| **`P12NT` (`P12NT-94`)** | **Migración progresiva desde lógica local de borde/auth**. Reemplazar implementaciones locales de rate limiting en memoria, validación CSRF por `Origin`, helpers de cookies `HttpOnly`, validadores de secretos de producción y verificación Argon2id en BFF/`svc` por las primitivas de `npc-lib-fastapi-kit`. | Fijar `npc-lib-fastapi-kit[auth]` (`tag = "v2.2.0"`) + `npc-lib-output-kit` (`tag = "v0.2.0"`), manteniendo `env_prefix="P12NT_"` explícito y flujo Gitflow (`feature/*`, `[Q6]`). |
